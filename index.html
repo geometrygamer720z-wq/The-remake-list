@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,11 +7,16 @@
     <title id="t-pagetitle">The Remake List - GD</title>
     <style>
         :root {
-            --bg-color: #080808;
-            --card-bg: #141414;
-            --accent: #00d2ff;
-            --text-main: #ffffff;
-            --text-muted: #888888;
+            --bg-color: #090c14;
+            --panel-bg: #141b2d;
+            --panel-border: #253356;
+            --card-bg: #1b243b;
+            --card-hover: #222d4a;
+            --accent: #3b82f6;
+            --accent-bright: #60a5fa;
+            --accent-gold: #fbbf24;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
         }
 
         body {
@@ -34,7 +40,7 @@
         .particle {
             position: absolute;
             bottom: -50px;
-            background: rgba(0, 210, 255, 0.15);
+            background: rgba(96, 165, 250, 0.14);
             border-radius: 50%;
             animation: floatUp 8s infinite linear;
         }
@@ -47,13 +53,12 @@
         }
 
         header {
-            background-color: rgba(15, 15, 15, 0.92);
-            backdrop-filter: blur(10px);
-            padding: 15px 25px;
+            background-color: #101626;
+            padding: 14px 22px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid #222;
+            border-bottom: 2px solid var(--panel-border);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -63,9 +68,9 @@
 
         h1 {
             margin: 0;
-            font-size: 1.45rem;
-            letter-spacing: 2px;
-            color: var(--accent);
+            font-size: 1.4rem;
+            letter-spacing: 1.5px;
+            color: var(--text-main);
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
@@ -80,9 +85,9 @@
 
         .nav-tabs, .lang-group {
             display: flex;
-            background: #111;
+            background: #0d1220;
             border-radius: 6px;
-            border: 1px solid #333;
+            border: 1px solid var(--panel-border);
             overflow: hidden;
         }
 
@@ -90,7 +95,7 @@
             background: transparent;
             color: var(--text-muted);
             border: none;
-            padding: 6px 12px;
+            padding: 7px 14px;
             cursor: pointer;
             font-weight: bold;
             font-size: 0.85rem;
@@ -98,12 +103,12 @@
 
         .nav-tab-btn.active, .lang-btn.active {
             background: var(--accent);
-            color: #000;
+            color: #ffffff;
         }
 
         .social-btn {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             display: inline-flex;
             align-items: center;
@@ -116,12 +121,12 @@
 
         .social-btn:hover { transform: scale(1.08); }
         .discord-bg { background-color: #5865F2; }
-        .tiktok-bg { background-color: #000000; border: 1px solid #333; }
-        .submit-bg { background-color: #1c1c1c; border: 1px solid #444; }
-        .social-icon { width: 20px; height: 20px; fill: white; }
+        .tiktok-bg { background-color: #0b0f19; border: 1px solid var(--panel-border); }
+        .submit-bg { background-color: #182238; border: 1px solid var(--panel-border); }
+        .social-icon { width: 19px; height: 19px; fill: white; }
 
         .btn {
-            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
             color: white;
             border: none;
             padding: 8px 15px;
@@ -130,69 +135,55 @@
             font-weight: bold;
         }
 
-        .btn:hover { opacity: 0.88; }
-        .btn-danger { background: linear-gradient(135deg, #ff416c, #ff4b2b); }
-        .btn-edit { background: linear-gradient(135deg, #f7b733, #f39c12); color: #000; padding: 6px 12px; font-size: 0.85rem; }
-        .btn-copy { background: #222; color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; font-size: 0.85rem; border-radius: 4px; cursor: pointer; }
-        .btn-secondary { background: #242424; color: #ddd; border: 1px solid #444; padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; cursor: pointer; }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+        .btn-edit { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b0f19; padding: 6px 12px; font-size: 0.85rem; }
+        .btn-copy { background: #131c31; color: var(--accent-bright); border: 1px solid var(--accent); padding: 6px 12px; font-size: 0.85rem; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-secondary { background: #182238; color: #e2e8f0; border: 1px solid var(--panel-border); padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; cursor: pointer; }
 
         .container {
-            max-width: 900px;
-            margin: 25px auto;
-            padding: 0 15px;
+            max-width: 920px;
+            margin: 22px auto;
+            padding: 0 14px;
+        }
+
+        .list-sheet-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
         }
 
         .top-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 14px;
             gap: 10px;
             flex-wrap: wrap;
         }
 
-        .admin-action-bar {
-            display: none;
-            gap: 10px;
-        }
-
-        .corner-actions {
-            margin-left: auto;
-            display: flex;
-            gap: 10px;
-        }
-
-        .lista-vertical {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .lista-horizontal {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 14px;
-        }
+        .admin-action-bar { display: none; gap: 10px; }
+        .corner-actions { margin-left: auto; display: flex; gap: 10px; }
+        .lista-vertical { display: flex; flex-direction: column; gap: 10px; }
+        .lista-horizontal { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 
         .level-card {
             position: relative;
             display: flex;
             align-items: center;
             background-color: var(--card-bg);
-            padding: 18px;
-            border-radius: 12px;
-            border-left: 6px solid var(--accent);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
             overflow: hidden;
             cursor: pointer;
         }
 
-        .lista-horizontal .level-card {
-            flex-direction: column;
-            align-items: stretch;
-            border-left: none;
-            border-top: 6px solid var(--accent);
-        }
+        .level-card:hover { background-color: var(--card-hover); border-color: rgba(96, 165, 250, 0.45); }
+        .lista-horizontal .level-card { flex-direction: column; align-items: stretch; }
 
         .level-card::before {
             content: "";
@@ -201,282 +192,95 @@
             background-image: var(--card-bg-img);
             background-size: cover;
             background-position: center;
-            filter: blur(8px) brightness(0.35);
+            filter: blur(14px) saturate(1.2) brightness(0.24);
+            opacity: 0.55;
             z-index: 1;
         }
 
-        .level-card > * {
-            position: relative;
-            z-index: 2;
-        }
+        .level-card > * { position: relative; z-index: 2; }
 
-        .thumbnail {
-            width: 135px;
-            height: 78px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-right: 18px;
-            background: #000;
+        .level-rank-badge {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            min-width: 44px;
+            margin-right: 12px;
             flex-shrink: 0;
         }
 
-        .lista-horizontal .thumbnail {
-            width: 100%;
-            height: 125px;
-            margin-right: 0;
-            margin-bottom: 10px;
+        .lista-horizontal .level-rank-badge { margin-right: 0; margin-bottom: 6px; }
+
+        .thumbnail {
+            width: 112px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-right: 16px;
+            background: #0b0f19;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
         }
 
-        .level-info { flex-grow: 1; }
-        .level-title { margin: 0 0 5px 0; font-size: 1.25rem; font-weight: bold; }
-        .level-creator { margin: 0; color: #ccc; font-size: 0.9rem; }
-        .level-points { font-weight: bold; color: #00ffcc; font-size: 1.15rem; margin-left: 15px; white-space: nowrap; }
-        .level-actions { display: flex; gap: 8px; margin-left: 15px; flex-wrap: wrap; }
-
-        .lista-horizontal .level-points,
-        .lista-horizontal .level-actions {
-            margin-left: 0;
-            margin-top: 10px;
-        }
+        .lista-horizontal .thumbnail { width: 100%; height: 125px; margin-right: 0; margin-bottom: 10px; }
+        .level-info { flex-grow: 1; min-width: 0; }
+        .level-title { margin: 0 0 3px 0; font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+        .level-creator { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
+        .level-points { font-weight: 700; color: var(--accent-bright); font-size: 1rem; margin-left: 14px; white-space: nowrap; }
+        .level-actions { display: flex; gap: 8px; margin-left: 14px; flex-wrap: wrap; }
+        .lista-horizontal .level-points, .lista-horizontal .level-actions { margin-left: 0; margin-top: 10px; }
 
         .player-card {
             display: flex;
             align-items: center;
             background-color: var(--card-bg);
             margin-bottom: 10px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            border-left: 4px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
             gap: 10px;
             flex-wrap: wrap;
             cursor: pointer;
-            transition: transform 0.15s, border-color 0.15s;
         }
 
-        .player-card:hover {
-            transform: translateY(-1px);
-            border-left-color: #00ffcc;
-        }
-
-        .player-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-right: 6px;
-            background: #333;
-            flex-shrink: 0;
-        }
-
-        .player-rank {
-            font-size: 1.15rem;
-            font-weight: bold;
-            color: var(--accent);
-            width: 35px;
-        }
-
+        .player-card:hover { background-color: var(--card-hover); border-color: rgba(96, 165, 250, 0.45); }
+        .player-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; margin-right: 6px; background: #101626; border: 1px solid var(--panel-border); flex-shrink: 0; }
+        .player-rank { font-size: 1.1rem; font-weight: 800; color: var(--accent-gold); width: 38px; }
         .player-info { flex-grow: 1; }
-        .player-name { margin: 0 0 3px 0; font-size: 1.1rem; font-weight: bold; }
-        .player-details { margin: 0; color: var(--text-muted); font-size: 0.85rem; }
-        .player-points { font-weight: bold; color: #00ffcc; font-size: 1.05rem; margin-right: 6px; }
+        .player-name { margin: 0 0 2px 0; font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
+        .player-details { margin: 0; color: var(--text-muted); font-size: 0.84rem; }
+        .player-points { font-weight: 700; color: var(--accent-bright); font-size: 1rem; margin-right: 6px; }
         .player-actions { display: flex; gap: 8px; align-items: center; }
 
-        /* Modal de detalle de Player */
-        .player-profile-avatar {
-            width: 112px;
-            height: 112px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--accent);
-            background: #222;
-            display: block;
-            margin: 0 auto 12px auto;
-        }
+        .player-profile-avatar { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-bright); background: #101626; display: block; margin: 0 auto 12px auto; }
+        .player-completed-list { text-align: left; margin-top: 12px; background: #111829; border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px 12px; }
+        .completed-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 4px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.9rem; gap: 8px; }
+        .completed-item:last-child { border-bottom: none; }
+        .completed-tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; font-weight: bold; background: rgba(59, 130, 246, 0.2); color: var(--accent-bright); white-space: nowrap; }
 
-        .player-completed-list {
-            text-align: left;
-            margin-top: 12px;
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 10px 12px;
-        }
+        .verifier-picker-box { background: #0f1626; border: 1px solid var(--panel-border); border-radius: 8px; padding: 8px; margin-bottom: 12px; }
+        .verifier-quick-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+        .verifier-quick-row select { margin: 0; padding: 7px 10px; font-size: 0.88rem; }
+        .verifier-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 84px; overflow-y: auto; }
+        .verifier-chip { background: #182238; color: #e2e8f0; border: 1px solid var(--panel-border); border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; }
+        .verifier-chip:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
 
-        .completed-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 7px 4px;
-            border-bottom: 1px solid #282828;
-            font-size: 0.9rem;
-            gap: 8px;
-        }
+        .edit-photo-box { background: #0f1626; border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+        .edit-photo-preview { width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; display: block; background: #090c14; }
 
-        .completed-item:last-child {
-            border-bottom: none;
-        }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(5, 8, 15, 0.84); justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
+        .modal-content { background: var(--panel-bg); border: 1px solid var(--panel-border); padding: 22px; border-radius: 10px; max-width: 460px; width: 100%; position: relative; max-height: 88vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); }
+        .close-btn { position: absolute; top: 10px; right: 16px; font-size: 1.4rem; cursor: pointer; color: var(--text-muted); }
+        .close-btn:hover { color: var(--text-main); }
 
-        .completed-tag {
-            font-size: 0.75rem;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-weight: bold;
-            background: rgba(0, 210, 255, 0.16);
-            color: var(--accent);
-            white-space: nowrap;
-        }
+        input, select { width: 100%; padding: 10px 12px; margin: 6px 0 14px 0; border-radius: 7px; border: 1px solid var(--panel-border); background: #0c1220; color: var(--text-main); box-sizing: border-box; }
+        input:focus, select:focus { outline: none; border-color: var(--accent-bright); }
 
-        /* Selector rápido de Verifier */
-        .verifier-picker-box {
-            background: #121212;
-            border: 1px solid #2b2b2b;
-            border-radius: 8px;
-            padding: 8px;
-            margin-bottom: 12px;
-        }
-
-        .verifier-quick-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 6px;
-        }
-
-        .verifier-quick-row select {
-            margin: 0;
-            padding: 7px 10px;
-            font-size: 0.88rem;
-        }
-
-        .verifier-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            max-height: 84px;
-            overflow-y: auto;
-        }
-
-        .verifier-chip {
-            background: #1e1e1e;
-            color: #e5e5e5;
-            border: 1px solid #3b3b3b;
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 0.78rem;
-            cursor: pointer;
-        }
-
-        .verifier-chip:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .edit-photo-box {
-            background: #121212;
-            border: 1px solid #2b2b2b;
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 14px;
-        }
-
-        .edit-photo-preview {
-            width: 100%;
-            max-height: 140px;
-            object-fit: cover;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            display: block;
-            background: #080808;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.85);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 15px;
-        }
-
-        .modal-content {
-            background: #141414;
-            border: 1px solid #333;
-            padding: 22px;
-            border-radius: 12px;
-            max-width: 460px;
-            width: 100%;
-            position: relative;
-            max-height: 88vh;
-            overflow-y: auto;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 10px;
-            right: 16px;
-            font-size: 1.4rem;
-            cursor: pointer;
-            color: var(--text-muted);
-        }
-
-        input, select {
-            width: 100%;
-            padding: 10px 12px;
-            margin: 6px 0 14px 0;
-            border-radius: 8px;
-            border: 1px solid #333;
-            background: #0a0a0a;
-            color: white;
-            box-sizing: border-box;
-        }
-
-        .modal-yt-thumb {
-            width: 100%;
-            height: 190px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 12px;
-        }
-
-        .victors-section {
-            background: #1a1a1a;
-            padding: 12px;
-            border-radius: 8px;
-            margin-top: 14px;
-            border: 1px solid #333;
-        }
-
-        .victors-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .victors-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .victor-badge {
-            background: #242424;
-            border: 1px solid #444;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .victor-del {
-            color: #ff416c;
-            cursor: pointer;
-            font-weight: bold;
-        }
+        .modal-yt-thumb { width: 100%; height: 190px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--panel-border); }
+        .victors-section { background: #111829; padding: 12px; border-radius: 8px; margin-top: 14px; border: 1px solid var(--panel-border); }
+        .victors-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .victors-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .victor-badge { background: #1b243b; border: 1px solid var(--panel-border); padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+        .victor-del { color: #f87171; cursor: pointer; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -512,24 +316,26 @@
 </header>
 
 <div class="container">
-    <div class="top-toolbar">
-        <div id="adminActionBar" class="admin-action-bar">
-            <button type="button" class="btn" id="addLevelBtnText" onclick="openAddLevelModal()">+ Add Level</button>
+    <div class="list-sheet-panel">
+        <div class="top-toolbar">
+            <div id="adminActionBar" class="admin-action-bar">
+                <button type="button" class="btn" id="addLevelBtnText" onclick="openAddLevelModal()">+ Add Level</button>
+            </div>
+            <div class="corner-actions">
+                <button type="button" class="btn" id="toggleViewBtn" onclick="toggleListViewMode()" style="background:#131c31; border:1px solid var(--accent); color:var(--accent-bright);">View: Vertical</button>
+            </div>
         </div>
-        <div class="corner-actions">
-            <button type="button" class="btn" id="toggleViewBtn" onclick="toggleListViewMode()" style="background:#222; border:1px solid var(--accent); color:var(--accent);">View: Vertical</button>
-        </div>
-    </div>
 
-    <div id="listViewContainer"><div id="demonList" class="lista-vertical"></div></div>
-    <div id="playersViewContainer" style="display:none;"><div id="playersList"></div></div>
+        <div id="listViewContainer"><div id="demonList" class="lista-vertical"></div></div>
+        <div id="playersViewContainer" style="display:none;"><div id="playersList"></div></div>
+    </div>
 </div>
 
 <!-- Admin Modal -->
 <div id="adminAuthModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('adminAuthModal')">&times;</span>
-        <h3 id="m-admin-title" style="margin-top:0; color:var(--accent);">Admin Access</h3>
+        <h3 id="m-admin-title" style="margin-top:0; color:var(--accent-bright);">Admin Access</h3>
         <form onsubmit="handleAdminLogin(event)">
             <label id="m-admin-label">Admin Password:</label>
             <input type="password" id="adminPassInput" required>
@@ -542,8 +348,8 @@
 <div id="submitInfoModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <span class="close-btn" onclick="closeModal('submitInfoModal')">&times;</span>
-        <h3 id="m-sub-title" style="margin-top:0; color:var(--accent);">Submission Info</h3>
-        <p id="m-sub-text" style="color:#ccc;">Hello, to add levels or be a victor of a level you have to send it in Discord, thanks!</p>
+        <h3 id="m-sub-title" style="margin-top:0; color:var(--accent-bright);">Submission Info</h3>
+        <p id="m-sub-text" style="color:#cbd5e1;">Hello, to add levels or be a victor of a level you have to send it in Discord, thanks!</p>
         <button type="button" class="btn" id="m-sub-close" onclick="closeModal('submitInfoModal')" style="width:100%;">Understood</button>
     </div>
 </div>
@@ -552,7 +358,7 @@
 <div id="discordModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('discordModal')">&times;</span>
-        <h3 id="m-disc-title" style="margin-top:0; color:var(--accent);">Configure Discord Invite</h3>
+        <h3 id="m-disc-title" style="margin-top:0; color:var(--accent-bright);">Configure Discord Invite</h3>
         <form onsubmit="handleSaveDiscordUrl(event)">
             <label id="m-disc-label">Discord Server URL:</label>
             <input type="url" id="discordUrlInput" required>
@@ -565,7 +371,7 @@
 <div id="tiktokModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('tiktokModal')">&times;</span>
-        <h3 id="m-tik-title" style="margin-top:0; color:var(--accent);">Configure TikTok Link</h3>
+        <h3 id="m-tik-title" style="margin-top:0; color:var(--accent-bright);">Configure TikTok Link</h3>
         <form onsubmit="handleSaveTiktokUrl(event)">
             <label id="m-tik-label">TikTok Profile URL:</label>
             <input type="url" id="tiktokUrlInput" required>
@@ -578,12 +384,12 @@
 <div id="addLevelModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('addLevelModal')">&times;</span>
-        <h3 id="m-add-title" style="margin-top:0; color:var(--accent);">Add Level</h3>
+        <h3 id="m-add-title" style="margin-top:0; color:var(--accent-bright);">Add Level</h3>
         <form onsubmit="handleAddNewLevel(event)">
             <input type="text" id="lvlName" placeholder="Level Name" required>
             <input type="text" id="lvlCreator" placeholder="Creator" required>
 
-            <label id="m-add-verifier-label" style="font-size:0.88rem; color:#ccc;">Verifier (pick existing or type new)</label>
+            <label id="m-add-verifier-label" style="font-size:0.88rem; color:#cbd5e1;">Verifier (pick existing or type new)</label>
             <input type="text" id="lvlVerifier" placeholder="Verifier name..." oninput="filterVerifierQuickList('add')" required>
             <div class="verifier-picker-box">
                 <div class="verifier-quick-row">
@@ -598,14 +404,14 @@
             <input type="number" id="lvlRank" placeholder="Rank (Ex: 1)" required>
             <input type="url" id="lvlYoutube" placeholder="YouTube URL" required>
 
-            <label id="m-add-img-source-label" style="font-size:0.88rem; color:#ccc;">Level image</label>
+            <label id="m-add-img-source-label" style="font-size:0.88rem; color:#cbd5e1;">Level image</label>
             <select id="lvlImageSourceSelect" onchange="toggleLevelImageSourceUI('add')">
                 <option value="youtube" id="opt-add-img-yt">YouTube link</option>
                 <option value="file" id="opt-add-img-file">File</option>
             </select>
 
             <div id="addLevelFileBox" class="edit-photo-box" style="display:none;">
-                <label id="m-add-file-label" style="font-size:0.86rem; color:#ccc; display:block; margin-bottom:6px;">Upload image file:</label>
+                <label id="m-add-file-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Upload image file:</label>
                 <input type="file" id="addLvlPhotoFile" accept="image/*" style="margin-bottom:0;" onchange="handleAddPhotoFileChange(event)">
             </div>
 
@@ -623,13 +429,13 @@
 <div id="editLevelModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('editLevelModal')">&times;</span>
-        <h3 id="m-edit-title" style="margin-top:0; color:var(--accent);">Edit Level</h3>
+        <h3 id="m-edit-title" style="margin-top:0; color:var(--accent-bright);">Edit Level</h3>
         <form onsubmit="handleEditLevel(event)">
             <input type="hidden" id="editLvlIdKey">
             <input type="text" id="editLvlName" required>
             <input type="text" id="editLvlCreator" required>
 
-            <label id="m-edit-verifier-label" style="font-size:0.88rem; color:#ccc;">Verifier (pick existing or type new)</label>
+            <label id="m-edit-verifier-label" style="font-size:0.88rem; color:#cbd5e1;">Verifier (pick existing or type new)</label>
             <input type="text" id="editLvlVerifier" oninput="filterVerifierQuickList('edit')" required>
             <div class="verifier-picker-box">
                 <div class="verifier-quick-row">
@@ -644,14 +450,14 @@
             <input type="number" id="editLvlRank" required>
             <input type="url" id="editLvlYoutube" oninput="updateEditPreview()" required>
 
-            <label id="m-edit-img-source-label" style="font-size:0.88rem; color:#ccc;">Level image</label>
+            <label id="m-edit-img-source-label" style="font-size:0.88rem; color:#cbd5e1;">Level image</label>
             <select id="editLvlImageSourceSelect" onchange="toggleLevelImageSourceUI('edit')">
                 <option value="youtube" id="opt-edit-img-yt">YouTube link</option>
                 <option value="file" id="opt-edit-img-file">File</option>
             </select>
 
             <div id="editLevelFileBox" class="edit-photo-box" style="display:none;">
-                <label id="m-edit-photo-label" style="font-size:0.88rem; color:#ccc; display:block; margin-bottom:6px;">Level Photo / Thumbnail:</label>
+                <label id="m-edit-photo-label" style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Level Photo / Thumbnail:</label>
                 <img id="editLvlPhotoPreview" src="" class="edit-photo-preview" alt="Level Preview">
                 <input type="file" id="editLvlPhotoFile" accept="image/*" style="margin-bottom:8px;" onchange="handleEditPhotoFileChange(event)">
                 <button type="button" class="btn-secondary" id="clearCustomThumbBtn" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
@@ -670,7 +476,7 @@
 <div id="editPlayerPhotoModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('editPlayerPhotoModal')">&times;</span>
-        <h3 id="m-player-photo-title" style="margin-top:0; color:var(--accent);">Change Player Photo</h3>
+        <h3 id="m-player-photo-title" style="margin-top:0; color:var(--accent-bright);">Change Player Photo</h3>
         <form onsubmit="handleSavePlayerPhoto(event)">
             <input type="hidden" id="editPlayerNameKey">
             <p id="editPlayerNameDisplay" style="margin:0 0 12px 0; font-weight:bold;"></p>
@@ -686,11 +492,11 @@
     <div class="modal-content" style="text-align:center;">
         <span class="close-btn" onclick="closeModal('playerDetailModal')">&times;</span>
         <img id="detailPlayerAvatar" src="" class="player-profile-avatar" alt="Player Avatar">
-        <h3 id="detailPlayerName" style="margin:0 0 4px 0; color:var(--accent); font-size:1.35rem;"></h3>
+        <h3 id="detailPlayerName" style="margin:0 0 4px 0; color:var(--accent-bright); font-size:1.35rem;"></h3>
         <p id="detailPlayerMeta" style="margin:0 0 10px 0; color:var(--text-muted); font-size:0.9rem;"></p>
 
         <div class="player-completed-list">
-            <div id="detailCompletedTitle" style="font-weight:bold; color:var(--accent); margin-bottom:6px; font-size:0.95rem;">Completed Levels</div>
+            <div id="detailCompletedTitle" style="font-weight:bold; color:var(--accent-bright); margin-bottom:6px; font-size:0.95rem;">Completed Levels</div>
             <div id="detailCompletedLevels"></div>
         </div>
     </div>
@@ -700,18 +506,18 @@
 <div id="levelDetailModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <span class="close-btn" onclick="closeModal('levelDetailModal')">&times;</span>
-        <h3 id="modalLevelTitle" style="color:var(--accent); margin-top:0;"></h3>
+        <h3 id="modalLevelTitle" style="color:var(--accent-bright); margin-top:0;"></h3>
         <p id="modalLevelCreators" style="color:var(--text-muted); font-size:0.9rem;"></p>
         <a id="modalYoutubeAnchor" href="#" target="_blank">
             <img id="modalYoutubeThumbImg" src="" class="modal-yt-thumb" alt="Thumbnail">
         </a>
-        <div style="background:#1c1c1c; padding:10px 14px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:#111829; border:1px solid var(--panel-border); padding:10px 14px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
             <span id="modalLevelIdText" style="font-weight:bold;">ID: </span>
             <button type="button" class="btn-copy" id="m-copy-btn" onclick="copyLevelId()">Copy ID</button>
         </div>
         <div class="victors-section">
             <div class="victors-header">
-                <strong id="m-victors-title" style="color:var(--accent);">Victors</strong>
+                <strong id="m-victors-title" style="color:var(--accent-bright);">Victors</strong>
                 <button type="button" class="btn" id="addVictorBtn" onclick="handleAddVictor()" style="display:none; font-size:0.75rem; padding:4px 10px;">+ Add Victor</button>
             </div>
             <div id="modalVictorsList" class="victors-list"></div>
@@ -725,7 +531,7 @@
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
-    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#1e242b"/><circle cx="60" cy="46" r="22" fill="#4f6d8a"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#4f6d8a"/></svg>`);
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#182238"/><circle cx="60" cy="46" r="22" fill="#60a5fa"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#60a5fa"/></svg>`);
 
     let dbData = { levels: [], discordUrl: "", tiktokUrl: "", playerPhotos: {} };
     let currentTab = "list";
@@ -1080,7 +886,7 @@
         } else {
             listBox.innerHTML = completed.map((item) => `
                 <div class="completed-item">
-                    <span><strong style="color:var(--accent);">#${item.rank}</strong> ${item.name}</span>
+                    <span><strong style="color:var(--accent-gold);">#${item.rank}</strong> ${item.name}</span>
                     <span class="completed-tag">${item.role}</span>
                 </div>
             `).join("");
@@ -1157,10 +963,11 @@
             card.style.setProperty("--card-bg-img", `url('${thumb}')`);
             card.onclick = (e) => { if (e.target.tagName !== "BUTTON") openLevelDetail(lvl, thumb); };
             card.innerHTML = `
+                <div class="level-rank-badge">#${lvl.rank}</div>
                 ${thumb ? `<img src="${thumb}" class="thumbnail">` : ""}
                 <div class="level-info">
-                    <h3 class="level-title"><span style="color:var(--accent);">#${lvl.rank}</span> ${lvl.name}</h3>
-                    <p class="level-creator">${t.by} ${lvl.creator} • ${t.verifiedBy} ${lvl.verifier} ${lvl.usesNong ? '• <strong style="color:#ffcc00;">NONG</strong>' : ""}</p>
+                    <h3 class="level-title">${lvl.name}</h3>
+                    <p class="level-creator">${t.by} ${lvl.creator} • ${t.verifiedBy} ${lvl.verifier} ${lvl.usesNong ? '• <strong style="color:#fbbf24;">NONG</strong>' : ""}</p>
                 </div>
                 <div class="level-points">${pts} pts</div>
                 ${isAdmin ? `
