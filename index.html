@@ -80,8 +80,8 @@
         }
 
         .gd-header-icon {
-            width: 30px;
-            height: 30px;
+            width: 34px;
+            height: 34px;
             object-fit: contain;
             border-radius: 4px;
             flex-shrink: 0;
@@ -429,8 +429,15 @@
             <label id="m-add-img-source-label" style="font-size:0.88rem; color:#cbd5e1;">Level image</label>
             <select id="lvlImageSourceSelect" onchange="toggleLevelImageSourceUI('add')">
                 <option value="youtube" id="opt-add-img-yt">YouTube link</option>
+                <option value="link" id="opt-add-img-link">Link</option>
                 <option value="file" id="opt-add-img-file">File</option>
             </select>
+
+            <div id="addLevelLinkBox" class="edit-photo-box" style="display:none;">
+                <label id="m-add-link-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
+                <img id="addLvlLinkPreview" src="" class="edit-photo-preview" style="display:none;" alt="Link Preview">
+                <input type="url" id="addLvlImageUrl" placeholder="https://..." style="margin-bottom:0;" oninput="updateAddLinkPreview()">
+            </div>
 
             <div id="addLevelFileBox" class="edit-photo-box" style="display:none;">
                 <label id="m-add-file-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Upload image file:</label>
@@ -475,8 +482,16 @@
             <label id="m-edit-img-source-label" style="font-size:0.88rem; color:#cbd5e1;">Level image</label>
             <select id="editLvlImageSourceSelect" onchange="toggleLevelImageSourceUI('edit')">
                 <option value="youtube" id="opt-edit-img-yt">YouTube link</option>
+                <option value="link" id="opt-edit-img-link">Link</option>
                 <option value="file" id="opt-edit-img-file">File</option>
             </select>
+
+            <div id="editLevelLinkBox" class="edit-photo-box" style="display:none;">
+                <label id="m-edit-link-label" style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
+                <img id="editLvlLinkPreview" src="" class="edit-photo-preview" alt="Link Preview">
+                <input type="url" id="editLvlImageUrl" placeholder="https://..." style="margin-bottom:8px;" oninput="updateEditPreview()">
+                <button type="button" class="btn-secondary" id="clearLinkThumbBtn" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
+            </div>
 
             <div id="editLevelFileBox" class="edit-photo-box" style="display:none;">
                 <label id="m-edit-photo-label" style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Level Photo / Thumbnail:</label>
@@ -579,7 +594,9 @@
             quickPickPlaceholder: "-- Quick pick player --",
             levelImageLabel: "Level image",
             imgSourceYoutube: "YouTube link",
+            imgSourceLink: "Link",
             imgSourceFile: "File",
+            imgLinkLabel: "Image link (URL):",
             addFileLabel: "Upload image file:",
             editPhotoLabel: "Level Photo / Thumbnail:",
             useYtThumbBtn: "Use YouTube Thumbnail",
@@ -609,7 +626,9 @@
             quickPickPlaceholder: "-- Selección rápida de player --",
             levelImageLabel: "Imagen del nivel",
             imgSourceYoutube: "Link de YouTube",
+            imgSourceLink: "Link",
             imgSourceFile: "Archivo",
+            imgLinkLabel: "Link de la imagen (URL):",
             addFileLabel: "Subir archivo de imagen:",
             editPhotoLabel: "Foto / Miniatura del Nivel:",
             useYtThumbBtn: "Usar miniatura de YouTube",
@@ -662,27 +681,58 @@
         }
     }
 
+    function updateAddLinkPreview() {
+        const url = (document.getElementById("addLvlImageUrl")?.value || "").trim();
+        const prev = document.getElementById("addLvlLinkPreview");
+        if (!prev) return;
+        if (url) {
+            prev.src = url;
+            prev.style.display = "block";
+        } else {
+            prev.src = "";
+            prev.style.display = "none";
+        }
+    }
+
     function toggleLevelImageSourceUI(mode) {
         const isAdd = mode === "add";
         const selectEl = document.getElementById(isAdd ? "lvlImageSourceSelect" : "editLvlImageSourceSelect");
-        const boxEl = document.getElementById(isAdd ? "addLevelFileBox" : "editLevelFileBox");
-        if (!selectEl || !boxEl) return;
+        const linkBoxEl = document.getElementById(isAdd ? "addLevelLinkBox" : "editLevelLinkBox");
+        const fileBoxEl = document.getElementById(isAdd ? "addLevelFileBox" : "editLevelFileBox");
+        if (!selectEl || !linkBoxEl || !fileBoxEl) return;
 
-        const useFile = selectEl.value === "file";
-        boxEl.style.display = useFile ? "block" : "none";
+        const source = selectEl.value;
+        linkBoxEl.style.display = source === "link" ? "block" : "none";
+        fileBoxEl.style.display = source === "file" ? "block" : "none";
 
-        if (!useFile) {
-            if (isAdd) {
+        if (isAdd) {
+            if (source !== "file") {
                 addPendingCustomThumb = "";
                 const addFileInput = document.getElementById("addLvlPhotoFile");
                 if (addFileInput) addFileInput.value = "";
+            }
+            if (source === "link") {
+                updateAddLinkPreview();
             } else {
+                const addUrlInput = document.getElementById("addLvlImageUrl");
+                if (addUrlInput) addUrlInput.value = "";
+                updateAddLinkPreview();
+            }
+        } else {
+            if (source === "youtube") {
                 editPendingCustomThumb = "";
                 const editFileInput = document.getElementById("editLvlPhotoFile");
                 if (editFileInput) editFileInput.value = "";
-                updateEditPreview();
+                const editUrlInput = document.getElementById("editLvlImageUrl");
+                if (editUrlInput) editUrlInput.value = "";
+            } else if (source === "link") {
+                editPendingCustomThumb = "";
+                const editFileInput = document.getElementById("editLvlPhotoFile");
+                if (editFileInput) editFileInput.value = "";
+            } else if (source === "file") {
+                const editUrlInput = document.getElementById("editLvlImageUrl");
+                if (editUrlInput) editUrlInput.value = "";
             }
-        } else if (!isAdd) {
             updateEditPreview();
         }
     }
@@ -939,13 +989,18 @@
         document.getElementById("m-edit-verifier-label").innerText = t.verifierLabel;
         document.getElementById("m-add-img-source-label").innerText = t.levelImageLabel;
         document.getElementById("opt-add-img-yt").innerText = t.imgSourceYoutube;
+        document.getElementById("opt-add-img-link").innerText = t.imgSourceLink;
         document.getElementById("opt-add-img-file").innerText = t.imgSourceFile;
+        document.getElementById("m-add-link-label").innerText = t.imgLinkLabel;
         document.getElementById("m-add-file-label").innerText = t.addFileLabel;
         document.getElementById("m-edit-img-source-label").innerText = t.levelImageLabel;
         document.getElementById("opt-edit-img-yt").innerText = t.imgSourceYoutube;
+        document.getElementById("opt-edit-img-link").innerText = t.imgSourceLink;
         document.getElementById("opt-edit-img-file").innerText = t.imgSourceFile;
+        document.getElementById("m-edit-link-label").innerText = t.imgLinkLabel;
         document.getElementById("m-edit-photo-label").innerText = t.editPhotoLabel;
         document.getElementById("clearCustomThumbBtn").innerText = t.useYtThumbBtn;
+        document.getElementById("clearLinkThumbBtn").innerText = t.useYtThumbBtn;
 
         populateVerifierPickers("add");
         populateVerifierPickers("edit");
@@ -1145,7 +1200,12 @@
     async function handleAddNewLevel(e) {
         e.preventDefault();
         const imgSource = document.getElementById("lvlImageSourceSelect").value;
-        const customThumbToSave = imgSource === "file" ? (addPendingCustomThumb || "") : "";
+        let customThumbToSave = "";
+        if (imgSource === "file") {
+            customThumbToSave = addPendingCustomThumb || "";
+        } else if (imgSource === "link") {
+            customThumbToSave = document.getElementById("addLvlImageUrl").value.trim();
+        }
 
         const newLvl = {
             id: "lvl_" + Date.now(),
@@ -1173,14 +1233,19 @@
     }
 
     function updateEditPreview() {
-        const previewEl = document.getElementById("editLvlPhotoPreview");
-        if (!previewEl) return;
-        if (editPendingCustomThumb) {
-            previewEl.src = editPendingCustomThumb;
-            return;
-        }
+        const source = document.getElementById("editLvlImageSourceSelect")?.value || "youtube";
+        const filePreviewEl = document.getElementById("editLvlPhotoPreview");
+        const linkPreviewEl = document.getElementById("editLvlLinkPreview");
         const ytId = extractYouTubeId(document.getElementById("editLvlYoutube").value.trim());
-        previewEl.src = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : "";
+        const ytThumb = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : "";
+
+        if (filePreviewEl) {
+            filePreviewEl.src = editPendingCustomThumb || ytThumb;
+        }
+        if (linkPreviewEl) {
+            const linkVal = (document.getElementById("editLvlImageUrl")?.value || "").trim();
+            linkPreviewEl.src = source === "link" && linkVal ? linkVal : ytThumb;
+        }
     }
 
     async function handleEditPhotoFileChange(e) {
@@ -1199,6 +1264,8 @@
         document.getElementById("editLvlImageSourceSelect").value = "youtube";
         const fileInput = document.getElementById("editLvlPhotoFile");
         if (fileInput) fileInput.value = "";
+        const urlInput = document.getElementById("editLvlImageUrl");
+        if (urlInput) urlInput.value = "";
         toggleLevelImageSourceUI("edit");
     }
 
@@ -1214,8 +1281,22 @@
         document.getElementById("editLvlYoutube").value = lvl.youtubeUrl;
         document.getElementById("editLvlNongSelect").value = lvl.usesNong ? "yes" : "no";
         document.getElementById("editLvlPhotoFile").value = "";
-        editPendingCustomThumb = lvl.customThumb || "";
-        document.getElementById("editLvlImageSourceSelect").value = editPendingCustomThumb ? "file" : "youtube";
+        document.getElementById("editLvlImageUrl").value = "";
+
+        const existingThumb = lvl.customThumb || "";
+        const isBase64Thumb = existingThumb.startsWith("data:");
+        const isUrlThumb = Boolean(existingThumb) && !isBase64Thumb;
+
+        editPendingCustomThumb = isBase64Thumb ? existingThumb : "";
+        if (isUrlThumb) {
+            document.getElementById("editLvlImageUrl").value = existingThumb;
+            document.getElementById("editLvlImageSourceSelect").value = "link";
+        } else if (isBase64Thumb) {
+            document.getElementById("editLvlImageSourceSelect").value = "file";
+        } else {
+            document.getElementById("editLvlImageSourceSelect").value = "youtube";
+        }
+
         toggleLevelImageSourceUI("edit");
         updateEditPreview();
         populateVerifierPickers("edit");
@@ -1236,7 +1317,15 @@
         lvl.levelId = document.getElementById("editLvlCodeId").value.trim();
         lvl.rank = Number(document.getElementById("editLvlRank").value);
         lvl.youtubeUrl = document.getElementById("editLvlYoutube").value.trim();
-        lvl.customThumb = imgSource === "file" ? (editPendingCustomThumb || "") : "";
+
+        if (imgSource === "file") {
+            lvl.customThumb = editPendingCustomThumb || "";
+        } else if (imgSource === "link") {
+            lvl.customThumb = document.getElementById("editLvlImageUrl").value.trim();
+        } else {
+            lvl.customThumb = "";
+        }
+
         lvl.usesNong = document.getElementById("editLvlNongSelect").value === "yes";
 
         if (await saveCloudData()) {
