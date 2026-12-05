@@ -285,6 +285,7 @@
 
         .edit-photo-box { background: #0f1626; border: 1px solid var(--panel-border); border-radius: 8px; padding: 10px; margin-bottom: 14px; }
         .edit-photo-preview { width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; margin-bottom: 8px; display: block; background: #090c14; }
+        .player-link-preview { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-bright); display: block; margin: 0 auto 10px auto; background: #090c14; }
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(5, 8, 15, 0.84); justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
         .modal-content { background: var(--panel-bg); border: 1px solid var(--panel-border); padding: 22px; border-radius: 10px; max-width: 460px; width: 100%; position: relative; max-height: 88vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65); }
@@ -517,8 +518,24 @@
         <form onsubmit="handleSavePlayerPhoto(event)">
             <input type="hidden" id="editPlayerNameKey">
             <p id="editPlayerNameDisplay" style="margin:0 0 12px 0; font-weight:bold;"></p>
-            <label id="m-player-photo-label">New Photo:</label>
-            <input type="file" id="playerPhotoFile" accept="image/*" onchange="handlePlayerPhotoFileChange(event)" required>
+
+            <label id="m-player-img-source-label" style="font-size:0.88rem; color:#cbd5e1;">Player image</label>
+            <select id="playerImageSourceSelect" onchange="togglePlayerImageSourceUI()">
+                <option value="link" id="opt-player-img-link">Link</option>
+                <option value="file" id="opt-player-img-file">File</option>
+            </select>
+
+            <div id="playerLinkBox" class="edit-photo-box">
+                <label id="m-player-link-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
+                <img id="playerLinkPreview" src="" class="player-link-preview" alt="Player Preview" onerror="this.src=DEFAULT_AVATAR">
+                <input type="url" id="playerImageUrl" placeholder="https://..." style="margin-bottom:0;" oninput="updatePlayerLinkPreview()">
+            </div>
+
+            <div id="playerFileBox" class="edit-photo-box" style="display:none;">
+                <label id="m-player-photo-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">New Photo:</label>
+                <input type="file" id="playerPhotoFile" accept="image/*" style="margin-bottom:0;" onchange="handlePlayerPhotoFileChange(event)">
+            </div>
+
             <button type="submit" class="btn" id="m-player-photo-save" style="width:100%;">Save Photo</button>
         </form>
     </div>
@@ -588,6 +605,7 @@
             by: "By", verifiedBy: "Verified by", edit: "Edit", del: "Delete",
             copied: "ID copied!", adminOn: "Admin mode enabled!", adminOff: "Wrong password.",
             changePhotoTitle: "Change Player Photo",
+            playerImageLabel: "Player image",
             newPhotoLabel: "New Photo:",
             savePhoto: "Save Photo",
             verifierLabel: "Verifier (pick existing or type new)",
@@ -620,6 +638,7 @@
             by: "Por", verifiedBy: "Verificado por", edit: "Editar", del: "Eliminar",
             copied: "¡ID copiado!", adminOn: "¡Modo admin activado!", adminOff: "Contraseña incorrecta.",
             changePhotoTitle: "Cambiar Foto del Player",
+            playerImageLabel: "Imagen del player",
             newPhotoLabel: "Nueva Foto:",
             savePhoto: "Guardar Foto",
             verifierLabel: "Verificador (elige uno existente o escribe uno nuevo)",
@@ -679,6 +698,32 @@
             const kb = (file.size / 1024).toFixed(1);
             alert(i18n[currentLang].imageOver30Kb(kb));
         }
+    }
+
+    function updatePlayerLinkPreview() {
+        const name = document.getElementById("editPlayerNameKey")?.value || "";
+        const fallback = (dbData.playerPhotos && dbData.playerPhotos[name]) || DEFAULT_AVATAR;
+        const url = (document.getElementById("playerImageUrl")?.value || "").trim();
+        const prev = document.getElementById("playerLinkPreview");
+        if (prev) {
+            prev.src = url || fallback;
+        }
+    }
+
+    function togglePlayerImageSourceUI() {
+        const source = document.getElementById("playerImageSourceSelect")?.value || "link";
+        const linkBox = document.getElementById("playerLinkBox");
+        const fileBox = document.getElementById("playerFileBox");
+        const urlInput = document.getElementById("playerImageUrl");
+        const fileInput = document.getElementById("playerPhotoFile");
+        if (!linkBox || !fileBox) return;
+
+        const isLink = source === "link";
+        linkBox.style.display = isLink ? "block" : "none";
+        fileBox.style.display = isLink ? "none" : "block";
+        if (urlInput) urlInput.required = isLink;
+        if (fileInput) fileInput.required = !isLink;
+        if (isLink) updatePlayerLinkPreview();
     }
 
     function updateAddLinkPreview() {
@@ -983,6 +1028,10 @@
         document.getElementById("adminActionBar").style.display = isAdmin ? "flex" : "none";
 
         document.getElementById("m-player-photo-title").innerText = t.changePhotoTitle;
+        document.getElementById("m-player-img-source-label").innerText = t.playerImageLabel;
+        document.getElementById("opt-player-img-link").innerText = t.imgSourceLink;
+        document.getElementById("opt-player-img-file").innerText = t.imgSourceFile;
+        document.getElementById("m-player-link-label").innerText = t.imgLinkLabel;
         document.getElementById("m-player-photo-label").innerText = t.newPhotoLabel;
         document.getElementById("m-player-photo-save").innerText = t.savePhoto;
         document.getElementById("m-add-verifier-label").innerText = t.verifierLabel;
@@ -1100,9 +1149,16 @@
     function openEditPlayerPhoto(encodedName) {
         if (localStorage.getItem("gd_is_admin") !== "true") return;
         const name = decodeURIComponent(encodedName);
+        const existingPhoto = (dbData.playerPhotos && dbData.playerPhotos[name]) || "";
+        const isBase64 = existingPhoto.startsWith("data:");
+        const isUrl = Boolean(existingPhoto) && !isBase64;
+
         document.getElementById("editPlayerNameKey").value = name;
         document.getElementById("editPlayerNameDisplay").innerText = name;
         document.getElementById("playerPhotoFile").value = "";
+        document.getElementById("playerImageUrl").value = isUrl ? existingPhoto : "";
+        document.getElementById("playerImageSourceSelect").value = isBase64 ? "file" : "link";
+        togglePlayerImageSourceUI();
         openModal("editPlayerPhotoModal");
     }
 
@@ -1110,15 +1166,23 @@
         e.preventDefault();
         if (localStorage.getItem("gd_is_admin") !== "true") return;
         const name = document.getElementById("editPlayerNameKey").value;
-        const file = document.getElementById("playerPhotoFile").files[0];
-        if (!name || !file) return;
+        const source = document.getElementById("playerImageSourceSelect").value;
+        if (!name) return;
 
-        checkImageSize30Kb(file);
-        const base64 = await fileToBase64(file);
-        if (!base64) return;
+        let newPhotoValue = "";
+        if (source === "link") {
+            newPhotoValue = document.getElementById("playerImageUrl").value.trim();
+            if (!newPhotoValue) return;
+        } else {
+            const file = document.getElementById("playerPhotoFile").files[0];
+            if (!file) return;
+            checkImageSize30Kb(file);
+            newPhotoValue = await fileToBase64(file);
+            if (!newPhotoValue) return;
+        }
 
         const prevPhoto = dbData.playerPhotos[name];
-        dbData.playerPhotos[name] = base64;
+        dbData.playerPhotos[name] = newPhotoValue;
         if (await saveCloudData()) {
             closeModal("editPlayerPhotoModal");
             refreshUI();
