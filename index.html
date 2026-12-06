@@ -855,6 +855,23 @@
 
         .detail-pill strong { color: var(--text-main); }
 
+        .detail-song-link {
+            display: inline-block;
+            margin-bottom: 12px;
+            color: var(--accent-bright);
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-decoration: none;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            background: #10182b;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .detail-song-link:hover {
+            background: rgba(59, 130, 246, 0.18);
+        }
+
         .detail-id-box {
             background: #0e1526;
             border: 1px solid var(--panel-border);
@@ -1074,10 +1091,20 @@
                 </div>
 
                 <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Uses NONG song?</label>
-                <select id="lvlNongSelect">
+                <select id="lvlNongSelect" onchange="toggleSongLinkField('add')">
                     <option value="no">No</option>
                     <option value="yes">Yes</option>
                 </select>
+
+                <div id="addNongSongBox" style="display:none;">
+                    <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">NONG Music Link (Required):</label>
+                    <input type="url" id="addLvlNongUrl" placeholder="https://..." style="margin-bottom:14px;">
+                </div>
+
+                <div id="addNewgroundsSongBox">
+                    <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Newgrounds Link (Required):</label>
+                    <input type="url" id="addLvlNewgroundsUrl" placeholder="https://www.newgrounds.com/audio/listen/..." style="margin-bottom:14px;" required>
+                </div>
 
                 <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Notify webhook?</label>
                 <select id="lvlNotifyWebhookSelect" style="margin-bottom:0;">
@@ -1145,10 +1172,21 @@
                     <button type="button" class="btn-secondary" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
                 </div>
 
-                <select id="editLvlNongSelect" style="margin-bottom:0;">
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Uses NONG song?</label>
+                <select id="editLvlNongSelect" onchange="toggleSongLinkField('edit')">
                     <option value="no">No</option>
                     <option value="yes">Yes</option>
                 </select>
+
+                <div id="editNongSongBox" style="display:none;">
+                    <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">NONG Music Link (Required):</label>
+                    <input type="url" id="editLvlNongUrl" placeholder="https://..." style="margin-bottom:0;">
+                </div>
+
+                <div id="editNewgroundsSongBox">
+                    <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Newgrounds Link (Required):</label>
+                    <input type="url" id="editLvlNewgroundsUrl" placeholder="https://www.newgrounds.com/audio/listen/..." style="margin-bottom:0;" required>
+                </div>
             </div>
 
             <button type="submit" class="btn" style="width:100%;">Save Changes</button>
@@ -1216,6 +1254,9 @@
             </a>
             <div class="detail-meta-strip">
                 <span id="modalLevelCreators" class="detail-pill"></span>
+            </div>
+            <div id="modalSongLinkWrap" style="display:none;">
+                <a id="modalSongLinkAnchor" href="#" target="_blank" rel="noopener noreferrer" class="detail-song-link"></a>
             </div>
             <div class="detail-id-box">
                 <span id="modalLevelIdText" style="font-weight:800; color:var(--accent-gold); font-size:0.98rem;">ID: </span>
@@ -1330,6 +1371,22 @@
         }
     }
 
+    function toggleSongLinkField(mode) {
+        const isAdd = mode === "add";
+        const selectEl = document.getElementById(isAdd ? "lvlNongSelect" : "editLvlNongSelect");
+        const nongBox = document.getElementById(isAdd ? "addNongSongBox" : "editNongSongBox");
+        const ngBox = document.getElementById(isAdd ? "addNewgroundsSongBox" : "editNewgroundsSongBox");
+        const nongInput = document.getElementById(isAdd ? "addLvlNongUrl" : "editLvlNongUrl");
+        const ngInput = document.getElementById(isAdd ? "addLvlNewgroundsUrl" : "editLvlNewgroundsUrl");
+        if (!selectEl || !nongBox || !ngBox || !nongInput || !ngInput) return;
+
+        const usesNong = selectEl.value === "yes";
+        nongBox.style.display = usesNong ? "block" : "none";
+        ngBox.style.display = usesNong ? "none" : "block";
+        nongInput.required = usesNong;
+        ngInput.required = !usesNong;
+    }
+
     function updatePlayerLinkPreview() {
         const name = document.getElementById("editPlayerNameKey")?.value || "";
         const fallback = (dbData.playerPhotos && dbData.playerPhotos[name]) || DEFAULT_AVATAR;
@@ -1417,7 +1474,9 @@
         const addForm = document.querySelector("#addLevelModal form");
         if (addForm) addForm.reset();
         document.getElementById("lvlImageSourceSelect").value = "youtube";
+        document.getElementById("lvlNongSelect").value = "no";
         document.getElementById("lvlNotifyWebhookSelect").value = "yes";
+        toggleSongLinkField("add");
         toggleLevelImageSourceUI("add");
         populateVerifierPickers("add");
         openModal("addLevelModal");
@@ -1486,7 +1545,17 @@
         return new Blob([bytes], { type: mime });
     }
 
-    async function sendNewLevelWebhook(lvl) {
+    function getDisplacedLevelNotice(newLvl, previousLevels) {
+        const sortedPrev = [...(previousLevels || [])]
+            .filter((x) => x.id !== newLvl.id)
+            .sort((a, b) => a.rank - b.rank);
+        const displaced = sortedPrev.find((x) => Number(x.rank) === Number(newLvl.rank));
+        if (!displaced) return "";
+        const nextRank = Number(newLvl.rank) + 1;
+        return `And ${newLvl.name} left ${displaced.name} at Top ${nextRank}`;
+    }
+
+    async function sendNewLevelWebhook(lvl, displacedNotice = "") {
         if (!NEW_LEVEL_WEBHOOK_URL) return;
         const embed = {
             title: "🆕 New Level Added",
@@ -1497,6 +1566,9 @@
                 { name: "ID", value: String(lvl.levelId || "N/A"), inline: true }
             ]
         };
+        if (displacedNotice) {
+            embed.footer = { text: displacedNotice };
+        }
 
         const rawThumb = getLevelThumbnail(lvl);
         if (rawThumb && rawThumb.startsWith("data:")) {
@@ -1922,7 +1994,20 @@
     async function handleAddNewLevel(e) {
         e.preventDefault();
         const imgSource = document.getElementById("lvlImageSourceSelect").value;
+        const usesNong = document.getElementById("lvlNongSelect").value === "yes";
+        const nongUrl = document.getElementById("addLvlNongUrl").value.trim();
+        const newgroundsUrl = document.getElementById("addLvlNewgroundsUrl").value.trim();
         const shouldNotifyWebhook = document.getElementById("lvlNotifyWebhookSelect").value === "yes";
+
+        if (usesNong && !nongUrl) {
+            alert("Please enter the NONG music link.");
+            return;
+        }
+        if (!usesNong && !newgroundsUrl) {
+            alert("Please enter the Newgrounds link.");
+            return;
+        }
+
         let customThumbToSave = "";
         if (imgSource === "file") {
             customThumbToSave = addPendingCustomThumb || "";
@@ -1930,6 +2015,7 @@
             customThumbToSave = document.getElementById("addLvlImageUrl").value.trim();
         }
 
+        const previousLevelsSnapshot = JSON.parse(JSON.stringify(dbData.levels || []));
         const newLvl = {
             id: "lvl_" + Date.now(),
             name: document.getElementById("lvlName").value.trim(),
@@ -1939,14 +2025,18 @@
             rank: Number(document.getElementById("lvlRank").value),
             youtubeUrl: document.getElementById("lvlYoutube").value.trim(),
             customThumb: customThumbToSave,
-            usesNong: document.getElementById("lvlNongSelect").value === "yes",
+            usesNong,
+            nongUrl: usesNong ? nongUrl : "",
+            newgroundsUrl: !usesNong ? newgroundsUrl : "",
             victors: []
         };
+        const displacedNotice = getDisplacedLevelNotice(newLvl, previousLevelsSnapshot);
+
         dbData.levels.push(newLvl);
         if (await saveCloudData()) {
             if (shouldNotifyWebhook) {
                 try {
-                    await sendNewLevelWebhook(newLvl);
+                    await sendNewLevelWebhook(newLvl, displacedNotice);
                 } catch (err) {
                     console.error("Webhook error:", err);
                 }
@@ -1954,7 +2044,9 @@
             addPendingCustomThumb = "";
             e.target.reset();
             document.getElementById("lvlImageSourceSelect").value = "youtube";
+            document.getElementById("lvlNongSelect").value = "no";
             document.getElementById("lvlNotifyWebhookSelect").value = "yes";
+            toggleSongLinkField("add");
             toggleLevelImageSourceUI("add");
             closeModal("addLevelModal");
             refreshUI();
@@ -2011,6 +2103,8 @@
         document.getElementById("editLvlRank").value = lvl.rank;
         document.getElementById("editLvlYoutube").value = lvl.youtubeUrl;
         document.getElementById("editLvlNongSelect").value = lvl.usesNong ? "yes" : "no";
+        document.getElementById("editLvlNongUrl").value = lvl.nongUrl || "";
+        document.getElementById("editLvlNewgroundsUrl").value = lvl.newgroundsUrl || "";
         document.getElementById("editLvlPhotoFile").value = "";
         document.getElementById("editLvlImageUrl").value = "";
 
@@ -2028,6 +2122,7 @@
             document.getElementById("editLvlImageSourceSelect").value = "youtube";
         }
 
+        toggleSongLinkField("edit");
         toggleLevelImageSourceUI("edit");
         updateEditPreview();
         populateVerifierPickers("edit");
@@ -2041,6 +2136,19 @@
         if (!lvl) return;
 
         const imgSource = document.getElementById("editLvlImageSourceSelect").value;
+        const usesNong = document.getElementById("editLvlNongSelect").value === "yes";
+        const nongUrl = document.getElementById("editLvlNongUrl").value.trim();
+        const newgroundsUrl = document.getElementById("editLvlNewgroundsUrl").value.trim();
+
+        if (usesNong && !nongUrl) {
+            alert("Please enter the NONG music link.");
+            return;
+        }
+        if (!usesNong && !newgroundsUrl) {
+            alert("Please enter the Newgrounds link.");
+            return;
+        }
+
         const prevSnapshot = { ...lvl };
         lvl.name = document.getElementById("editLvlName").value.trim();
         lvl.creator = document.getElementById("editLvlCreator").value.trim();
@@ -2057,7 +2165,9 @@
             lvl.customThumb = "";
         }
 
-        lvl.usesNong = document.getElementById("editLvlNongSelect").value === "yes";
+        lvl.usesNong = usesNong;
+        lvl.nongUrl = usesNong ? nongUrl : "";
+        lvl.newgroundsUrl = !usesNong ? newgroundsUrl : "";
 
         if (await saveCloudData()) {
             closeModal("editLevelModal");
@@ -2088,6 +2198,18 @@
         document.getElementById("modalLevelCreators").innerHTML = `By <strong>${lvl.creator}</strong> • Verified by <strong>${lvl.verifier}</strong>`;
         document.getElementById("modalYoutubeAnchor").href = lvl.youtubeUrl || "#";
         document.getElementById("modalYoutubeThumbImg").src = resolvedThumb || "https://via.placeholder.com/460x190";
+
+        const songWrap = document.getElementById("modalSongLinkWrap");
+        const songAnchor = document.getElementById("modalSongLinkAnchor");
+        const songUrl = lvl.usesNong ? lvl.nongUrl : lvl.newgroundsUrl;
+        if (songUrl) {
+            songAnchor.href = songUrl;
+            songAnchor.textContent = lvl.usesNong ? "NONG Music Link" : "Newgrounds Link";
+            songWrap.style.display = "block";
+        } else {
+            songWrap.style.display = "none";
+        }
+
         document.getElementById("modalLevelIdText").innerText = `ID: ${lvl.levelId}`;
         document.getElementById("addVictorBtn").style.display = showAdmin ? "inline-block" : "none";
         renderVictors();
