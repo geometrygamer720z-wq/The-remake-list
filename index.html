@@ -216,6 +216,25 @@
             font-size: 0.85rem;
         }
 
+        .btn-move {
+            background: #131e36;
+            color: var(--accent-bright);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+            line-height: 1;
+            transition: background-color 0.18s ease, transform 0.15s ease, color 0.18s ease;
+        }
+
+        .btn-move:hover {
+            background: var(--accent);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
         .btn-copy {
             background: #131e36;
             color: var(--accent-bright);
@@ -545,6 +564,7 @@
             gap: 8px;
             margin-left: 14px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .lista-horizontal .level-points {
@@ -673,6 +693,60 @@
 
         @media (max-width: 520px) {
             .admin-form-grid { grid-template-columns: 1fr; }
+        }
+
+        .verifier-label-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .verifier-help-btn {
+            background: #16223b;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            color: var(--accent-bright);
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.85rem;
+            line-height: 1.2;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.18s ease;
+        }
+
+        .verifier-help-btn:hover {
+            transform: scale(1.08);
+            background: rgba(59, 130, 246, 0.25);
+        }
+
+        .verifier-popup-list {
+            display: none;
+            background: #0c1220;
+            border: 1px solid var(--panel-border-bright);
+            border-radius: 9px;
+            padding: 8px;
+            margin-bottom: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .verifier-popup-list.open {
+            display: block;
+            animation: modalPop 0.15s ease-out;
+        }
+
+        .verifier-popup-title {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .verifier-popup-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
         .verifier-picker-box {
@@ -859,17 +933,19 @@
             display: inline-block;
             margin-bottom: 12px;
             color: var(--accent-bright);
-            font-size: 0.86rem;
-            font-weight: 700;
+            font-size: 0.9rem;
+            font-weight: 800;
             text-decoration: none;
-            border: 1px solid rgba(96, 165, 250, 0.35);
-            background: #10182b;
-            padding: 6px 12px;
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            background: rgba(59, 130, 246, 0.14);
+            padding: 6px 14px;
             border-radius: 8px;
+            transition: background-color 0.18s ease, transform 0.15s ease;
         }
 
         .detail-song-link:hover {
-            background: rgba(59, 130, 246, 0.18);
+            background: rgba(59, 130, 246, 0.28);
+            transform: translateY(-1px);
         }
 
         .detail-id-box {
@@ -1057,7 +1133,14 @@
             </div>
 
             <div class="admin-form-section">
-                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Verifier (pick existing or type new)</label>
+                <div class="verifier-label-row">
+                    <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600; margin:0;">Verifier</label>
+                    <button type="button" class="verifier-help-btn" onclick="toggleVerifierPopup('add')" title="Select existing player">❓️</button>
+                </div>
+                <div id="addVerifierPopup" class="verifier-popup-list">
+                    <div class="verifier-popup-title">Existing Players (click to select)</div>
+                    <div id="addVerifierPopupItems" class="verifier-popup-items"></div>
+                </div>
                 <input type="text" id="lvlVerifier" placeholder="Verifier name..." oninput="filterVerifierQuickList('add')" style="margin-bottom:8px;" required>
                 <div class="verifier-picker-box" style="margin-bottom:0;">
                     <div class="verifier-quick-row">
@@ -1136,7 +1219,14 @@
             </div>
 
             <div class="admin-form-section">
-                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Verifier (pick existing or type new)</label>
+                <div class="verifier-label-row">
+                    <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600; margin:0;">Verifier</label>
+                    <button type="button" class="verifier-help-btn" onclick="toggleVerifierPopup('edit')" title="Select existing player">❓️</button>
+                </div>
+                <div id="editVerifierPopup" class="verifier-popup-list">
+                    <div class="verifier-popup-title">Existing Players (click to select)</div>
+                    <div id="editVerifierPopupItems" class="verifier-popup-items"></div>
+                </div>
                 <input type="text" id="editLvlVerifier" oninput="filterVerifierQuickList('edit')" style="margin-bottom:8px;" required>
                 <div class="verifier-picker-box" style="margin-bottom:0;">
                     <div class="verifier-quick-row">
@@ -1291,6 +1381,7 @@
     let selectedLevelObj = null;
     let addPendingCustomThumb = "";
     let editPendingCustomThumb = "";
+    let isMovingLevel = false;
 
     function isRealAdmin() {
         return localStorage.getItem("gd_is_admin") === "true";
@@ -1344,6 +1435,14 @@
         const wrapper = document.getElementById("moreMenuWrapper");
         if (wrapper && !wrapper.contains(e.target)) {
             closeMoreMenu();
+        }
+        const addPopup = document.getElementById("addVerifierPopup");
+        if (addPopup && !e.target.closest("#addVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
+            addPopup.classList.remove("open");
+        }
+        const editPopup = document.getElementById("editVerifierPopup");
+        if (editPopup && !e.target.closest("#editVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
+            editPopup.classList.remove("open");
         }
     });
 
@@ -1476,6 +1575,7 @@
         document.getElementById("lvlImageSourceSelect").value = "youtube";
         document.getElementById("lvlNongSelect").value = "no";
         document.getElementById("lvlNotifyWebhookSelect").value = "yes";
+        document.getElementById("addVerifierPopup")?.classList.remove("open");
         toggleSongLinkField("add");
         toggleLevelImageSourceUI("add");
         populateVerifierPickers("add");
@@ -1545,6 +1645,30 @@
         return new Blob([bytes], { type: mime });
     }
 
+    async function resolveImageAttachment(lvl, slotIndex) {
+        const rawThumb = getLevelThumbnail(lvl);
+        if (!rawThumb) return { url: "", file: null };
+
+        if (rawThumb.startsWith("data:")) {
+            const blob = dataUrlToBlob(rawThumb);
+            if (blob) {
+                const ext = blob.type.includes("jpeg") || blob.type.includes("jpg") ? "jpg" : "png";
+                const fileName = `level_${slotIndex}.${ext}`;
+                return {
+                    url: `attachment://${fileName}`,
+                    file: { blob, fileName }
+                };
+            }
+            return { url: "", file: null };
+        }
+
+        if (/^https?:\/\//i.test(rawThumb) && !isCatboxUrl(rawThumb)) {
+            return { url: rawThumb, file: null };
+        }
+
+        return { url: "", file: null };
+    }
+
     function getDisplacedLevelNotice(newLvl, previousLevels) {
         const sortedPrev = [...(previousLevels || [])]
             .filter((x) => x.id !== newLvl.id)
@@ -1570,30 +1694,86 @@
             embed.footer = { text: displacedNotice };
         }
 
-        const rawThumb = getLevelThumbnail(lvl);
-        if (rawThumb && rawThumb.startsWith("data:")) {
-            const blob = dataUrlToBlob(rawThumb);
-            if (blob) {
-                const ext = blob.type.includes("jpeg") || blob.type.includes("jpg") ? "jpg" : "png";
-                const fileName = `level_thumb.${ext}`;
-                embed.image = { url: `attachment://${fileName}` };
-                const formData = new FormData();
-                formData.append("payload_json", JSON.stringify({ embeds: [embed] }));
-                formData.append("files[0]", blob, fileName);
-                await fetch(NEW_LEVEL_WEBHOOK_URL, {
-                    method: "POST",
-                    body: formData
-                });
-                return;
-            }
-        } else if (rawThumb && /^https?:\/\//i.test(rawThumb) && !isCatboxUrl(rawThumb)) {
-            embed.image = { url: rawThumb };
+        const img = await resolveImageAttachment(lvl, 0);
+        if (img.url) {
+            embed.image = { url: img.url };
+        }
+
+        if (img.file) {
+            const formData = new FormData();
+            formData.append("payload_json", JSON.stringify({ embeds: [embed] }));
+            formData.append("files[0]", img.file.blob, img.file.fileName);
+            await fetch(NEW_LEVEL_WEBHOOK_URL, {
+                method: "POST",
+                body: formData
+            });
+            return;
         }
 
         await fetch(NEW_LEVEL_WEBHOOK_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ embeds: [embed] })
+        });
+    }
+
+    async function sendMoveLevelWebhook(movedLvl, otherLvl, direction) {
+        if (!NEW_LEVEL_WEBHOOK_URL || !movedLvl || !otherLvl) return;
+        const movedRank = Number(movedLvl.rank);
+        const otherRank = Number(otherLvl.rank);
+        const actionVerb = direction === "up" ? "moved up to" : "moved down to";
+        const description = `${movedLvl.name} has been ${actionVerb} Top ${movedRank} leaving ${otherLvl.name} at Top ${otherRank}`;
+
+        const embedMoved = {
+            title: "📊 Level Rank Updated",
+            description,
+            color: direction === "up" ? 0x3b82f6 : 0xfbbf24,
+            fields: [
+                { name: movedLvl.name, value: `Top ${movedRank}`, inline: true },
+                { name: otherLvl.name, value: `Top ${otherRank}`, inline: true }
+            ]
+        };
+
+        const embedOther = {
+            color: 0x60a5fa
+        };
+
+        const imgMoved = await resolveImageAttachment(movedLvl, 0);
+        const imgOther = await resolveImageAttachment(otherLvl, 1);
+
+        if (imgMoved.url) {
+            embedMoved.image = { url: imgMoved.url };
+        }
+        if (imgOther.url) {
+            embedOther.image = { url: imgOther.url };
+        }
+
+        const embeds = [embedMoved];
+        if (imgOther.url) {
+            embeds.push(embedOther);
+        }
+
+        const files = [];
+        if (imgMoved.file) files.push(imgMoved.file);
+        if (imgOther.file) files.push(imgOther.file);
+
+        if (files.length > 0) {
+            const formData = new FormData();
+            formData.append("payload_json", JSON.stringify({ embeds }));
+            files.forEach((f, idx) => {
+                formData.append(`files[${idx}]`, f.blob, f.fileName);
+            });
+            await fetch(NEW_LEVEL_WEBHOOK_URL, {
+                method: "POST",
+                body: formData
+            });
+            return;
+        }
+
+        await fetch(NEW_LEVEL_WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ embeds })
         });
     }
 
@@ -1676,6 +1856,49 @@
         return Array.from(names).filter(Boolean).sort((a, b) => a.localeCompare(b));
     }
 
+    function selectVerifierName(mode, name) {
+        const isAdd = mode === "add";
+        const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
+        const selectEl = document.getElementById(isAdd ? "addVerifierSelect" : "editVerifierSelect");
+        const popupEl = document.getElementById(isAdd ? "addVerifierPopup" : "editVerifierPopup");
+        if (inputEl) inputEl.value = name;
+        if (selectEl) selectEl.value = name;
+        if (popupEl) popupEl.classList.remove("open");
+    }
+
+    function renderVerifierPopupItems(mode) {
+        const isAdd = mode === "add";
+        const popupItemsEl = document.getElementById(isAdd ? "addVerifierPopupItems" : "editVerifierPopupItems");
+        if (!popupItemsEl) return;
+
+        const allNames = getAllKnownPlayerNames();
+        popupItemsEl.innerHTML = "";
+        if (!allNames.length) {
+            popupItemsEl.innerHTML = `<span style="font-size:0.8rem; color:var(--text-muted);">No players found yet.</span>`;
+            return;
+        }
+
+        allNames.forEach((name) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "verifier-chip";
+            chip.textContent = name;
+            chip.onclick = () => selectVerifierName(mode, name);
+            popupItemsEl.appendChild(chip);
+        });
+    }
+
+    function toggleVerifierPopup(mode) {
+        const isAdd = mode === "add";
+        const popupEl = document.getElementById(isAdd ? "addVerifierPopup" : "editVerifierPopup");
+        if (!popupEl) return;
+        const willOpen = !popupEl.classList.contains("open");
+        if (willOpen) {
+            renderVerifierPopupItems(mode);
+        }
+        popupEl.classList.toggle("open", willOpen);
+    }
+
     function populateVerifierPickers(mode) {
         const isAdd = mode === "add";
         const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
@@ -1705,12 +1928,11 @@
             chip.type = "button";
             chip.className = "verifier-chip";
             chip.textContent = name;
-            chip.onclick = () => {
-                inputEl.value = name;
-                selectEl.value = name;
-            };
+            chip.onclick = () => selectVerifierName(mode, name);
             chipsEl.appendChild(chip);
         });
+
+        renderVerifierPopupItems(mode);
     }
 
     function filterVerifierQuickList(mode) {
@@ -1804,6 +2026,50 @@
             .sort((a, b) => b.points - a.points);
     }
 
+    async function moveLevelRank(id, direction) {
+        if (!isEffectiveAdmin() || isMovingLevel) return;
+        const sorted = [...(dbData.levels || [])].sort((a, b) => a.rank - b.rank);
+        const idx = sorted.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+
+        const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+        if (targetIdx < 0 || targetIdx >= sorted.length) return;
+
+        const shouldNotifyBot = confirm("Notify bot?");
+        const prevSnapshot = JSON.parse(JSON.stringify(dbData.levels || []));
+
+        sorted.forEach((lvl, i) => {
+            lvl.rank = i + 1;
+        });
+
+        const movedLvl = sorted[idx];
+        const otherLvl = sorted[targetIdx];
+        const currentRank = movedLvl.rank;
+        const neighborRank = otherLvl.rank;
+        movedLvl.rank = neighborRank;
+        otherLvl.rank = currentRank;
+
+        dbData.levels = sorted;
+        isMovingLevel = true;
+        renderLists();
+
+        const ok = await saveCloudData();
+        isMovingLevel = false;
+        if (ok) {
+            if (shouldNotifyBot) {
+                try {
+                    await sendMoveLevelWebhook(movedLvl, otherLvl, direction);
+                } catch (err) {
+                    console.error("Move webhook error:", err);
+                }
+            }
+            refreshUI();
+        } else {
+            dbData.levels = prevSnapshot;
+            renderLists();
+        }
+    }
+
     function renderLists() {
         const showAdmin = isEffectiveAdmin();
         const levels = [...(dbData.levels || [])].sort((a, b) => a.rank - b.rank);
@@ -1812,9 +2078,17 @@
         listEl.className = isHorizontalView ? "lista-horizontal" : "lista-vertical";
         listEl.innerHTML = levels.length ? "" : `<p style="text-align:center; color:var(--text-muted);">No levels added yet.</p>`;
 
-        levels.forEach((lvl) => {
+        levels.forEach((lvl, index) => {
             const pts = Math.max(10, Math.round(350 * Math.pow(0.95, lvl.rank - 1)));
             const thumb = getLevelThumbnail(lvl);
+            const canMoveUp = index > 0;
+            const canMoveDown = index < levels.length - 1;
+
+            const moveButtonsHtml = showAdmin ? `
+                ${canMoveUp ? `<button type="button" class="btn-move" title="Move up in list" ${isMovingLevel ? "disabled" : ""} onclick="event.stopPropagation(); moveLevelRank('${lvl.id}', 'up')">↑</button>` : ""}
+                ${canMoveDown ? `<button type="button" class="btn-move" title="Move down in list" ${isMovingLevel ? "disabled" : ""} onclick="event.stopPropagation(); moveLevelRank('${lvl.id}', 'down')">↓</button>` : ""}
+            ` : "";
+
             const card = document.createElement("div");
             card.className = "level-card";
             card.style.setProperty("--card-bg-img", `url('${thumb}')`);
@@ -1829,8 +2103,9 @@
                 <div class="level-points">${pts} pts</div>
                 ${showAdmin ? `
                     <div class="level-actions">
-                        <button type="button" class="btn btn-edit" onclick="openEditLevel('${lvl.id}')">Edit</button>
-                        <button type="button" class="btn btn-danger" style="padding:7px 13px; font-size:0.85rem;" onclick="deleteLevel('${lvl.id}')">Delete</button>
+                        <button type="button" class="btn btn-edit" onclick="event.stopPropagation(); openEditLevel('${lvl.id}')">Edit</button>
+                        <button type="button" class="btn btn-danger" style="padding:7px 13px; font-size:0.85rem;" onclick="event.stopPropagation(); deleteLevel('${lvl.id}')">Delete</button>
+                        ${moveButtonsHtml}
                     </div>
                 ` : ""}
             `;
@@ -2107,6 +2382,7 @@
         document.getElementById("editLvlNewgroundsUrl").value = lvl.newgroundsUrl || "";
         document.getElementById("editLvlPhotoFile").value = "";
         document.getElementById("editLvlImageUrl").value = "";
+        document.getElementById("editVerifierPopup")?.classList.remove("open");
 
         const existingThumb = lvl.customThumb || "";
         const isBase64Thumb = existingThumb.startsWith("data:");
@@ -2204,7 +2480,7 @@
         const songUrl = lvl.usesNong ? lvl.nongUrl : lvl.newgroundsUrl;
         if (songUrl) {
             songAnchor.href = songUrl;
-            songAnchor.textContent = lvl.usesNong ? "NONG Music Link" : "Newgrounds Link";
+            songAnchor.textContent = lvl.usesNong ? "NONG" : "Song";
             songWrap.style.display = "block";
         } else {
             songWrap.style.display = "none";
