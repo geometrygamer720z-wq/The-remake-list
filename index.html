@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="t-pagetitle">The Remake List - GD</title>
+    <title>The Remake List - GD</title>
     <style>
         :root {
             --bg-color: #090c14;
@@ -125,7 +125,7 @@
             flex-wrap: wrap;
         }
 
-        .nav-tabs, .lang-group {
+        .nav-tabs {
             display: flex;
             background: #0d1220;
             border-radius: 8px;
@@ -135,7 +135,7 @@
             gap: 2px;
         }
 
-        .nav-tab-btn, .lang-btn {
+        .nav-tab-btn {
             background: transparent;
             color: var(--text-muted);
             border: none;
@@ -147,11 +147,11 @@
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        .nav-tab-btn:hover, .lang-btn:hover {
+        .nav-tab-btn:hover {
             color: var(--text-main);
         }
 
-        .nav-tab-btn.active, .lang-btn.active {
+        .nav-tab-btn.active {
             background: linear-gradient(135deg, var(--accent), #2563eb);
             color: #ffffff;
             box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
@@ -199,9 +199,7 @@
             box-shadow: 0 6px 16px rgba(59, 130, 246, 0.38);
         }
 
-        .btn:active {
-            transform: translateY(0);
-        }
+        .btn:active { transform: translateY(0); }
 
         .btn-danger {
             background: linear-gradient(135deg, #ef4444, #dc2626);
@@ -261,11 +259,43 @@
         }
 
         .list-sheet-panel {
+            position: relative;
             background: linear-gradient(180deg, rgba(20, 27, 45, 0.96), rgba(16, 22, 38, 0.98));
             border: 1px solid var(--panel-border);
             border-radius: 14px;
             padding: 20px;
             box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
+            min-height: 340px;
+        }
+
+        .admin-storage-badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: #0d1424;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: var(--accent-gold);
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .preview-banner {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: var(--accent-gold);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
         }
 
         .top-toolbar {
@@ -280,7 +310,113 @@
         }
 
         .admin-action-bar { display: none; gap: 10px; }
-        .corner-actions { margin-left: auto; display: flex; gap: 10px; }
+        .corner-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative; }
+
+        /* 3-dots menu */
+        .more-menu-wrapper {
+            position: relative;
+        }
+
+        .more-dots-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #131c31;
+            border: 1px solid var(--panel-border);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: 800;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .more-dots-btn:hover {
+            border-color: var(--accent-bright);
+            background: #1a2642;
+            color: var(--accent-bright);
+        }
+
+        .more-dropdown {
+            display: none;
+            position: absolute;
+            top: 44px;
+            right: 0;
+            min-width: 225px;
+            background: #141d33;
+            border: 1px solid var(--panel-border-bright);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+            z-index: 250;
+        }
+
+        .more-dropdown.open {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            animation: modalPop 0.15s ease-out;
+        }
+
+        .more-dropdown-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 12px;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+
+        .more-dropdown-item:hover {
+            background: rgba(59, 130, 246, 0.18);
+            color: var(--accent-bright);
+        }
+
+        .more-dropdown-item.admin-only-item {
+            color: var(--accent-gold);
+        }
+
+        /* Loading overlay matching list background */
+        .list-loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--panel-bg);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            z-index: 50;
+            transition: opacity 0.25s ease;
+        }
+
+        .list-loading-overlay.hidden {
+            display: none;
+        }
+
+        .loading-cube-icon {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            border-radius: 8px;
+            animation: spinExact 2.8s linear infinite;
+            filter: drop-shadow(0 0 14px rgba(96, 165, 250, 0.35));
+        }
+
+        .loading-label {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
 
         .lista-vertical {
             display: flex;
@@ -294,7 +430,6 @@
             gap: 16px;
         }
 
-        /* Tarjetas de nivel agrandadas y con mayor presencia */
         .level-card {
             position: relative;
             display: flex;
@@ -379,10 +514,7 @@
             margin-bottom: 12px;
         }
 
-        .level-info {
-            flex-grow: 1;
-            min-width: 0;
-        }
+        .level-info { flex-grow: 1; min-width: 0; }
 
         .level-title {
             margin: 0 0 5px 0;
@@ -543,9 +675,7 @@
         }
 
         @media (max-width: 520px) {
-            .admin-form-grid {
-                grid-template-columns: 1fr;
-            }
+            .admin-form-grid { grid-template-columns: 1fr; }
         }
 
         .verifier-picker-box {
@@ -683,7 +813,6 @@
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
 
-        /* UI mejorada del modal al hacer click en un nivel */
         .detail-hero-card {
             background: #0e1526;
             border: 1px solid var(--panel-border);
@@ -727,9 +856,7 @@
             font-weight: 600;
         }
 
-        .detail-pill strong {
-            color: var(--text-main);
-        }
+        .detail-pill strong { color: var(--text-main); }
 
         .detail-id-box {
             background: #0e1526;
@@ -783,7 +910,7 @@
 <header>
     <div class="brand-group" id="brandTrigger">
         <img src="https://files.catbox.moe/j9jcv2.png" alt="GD Icon" class="gd-header-icon">
-        <h1 id="t-title">THE REMAKE LIST</h1>
+        <h1>THE REMAKE LIST</h1>
     </div>
 
     <div class="header-controls">
@@ -803,22 +930,42 @@
         <button type="button" class="social-btn tiktok-bg" onclick="handleTiktokClick()" title="TikTok">
             <svg class="social-icon" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1z"/></svg>
         </button>
-
-        <div class="lang-group">
-            <button type="button" class="lang-btn active" id="btnLangUS" onclick="setLanguage('en')">🇺🇸</button>
-            <button type="button" class="lang-btn" id="btnLangES" onclick="setLanguage('es')">🇪🇸</button>
-        </div>
     </div>
 </header>
 
 <div class="container">
     <div class="list-sheet-panel">
+        <div id="listLoadingOverlay" class="list-loading-overlay">
+            <img src="https://files.catbox.moe/j9jcv2.png" alt="Loading Icon" class="loading-cube-icon">
+            <div class="loading-label">Loading...</div>
+        </div>
+
+        <div id="userPreviewBanner" class="preview-banner">
+            <span>User View Preview (Admin controls hidden)</span>
+            <button type="button" class="btn-secondary" onclick="toggleUserPreview(false)">Back to Admin</button>
+        </div>
+
         <div class="top-toolbar">
             <div id="adminActionBar" class="admin-action-bar">
                 <button type="button" class="btn" id="addLevelBtnText" onclick="openAddLevelModal()">+ Add Level</button>
             </div>
+
             <div class="corner-actions">
+                <div id="adminStorageBadge" class="admin-storage-badge" title="JSONBin payload size vs limit">
+                    <span id="jsonbinSizeText">0 KB / 100 KB</span>
+                </div>
+
                 <button type="button" class="btn" id="toggleViewBtn" onclick="toggleListViewMode()" style="background:#131c31; border:1px solid var(--accent); color:var(--accent-bright);">View: Vertical</button>
+
+                <div class="more-menu-wrapper" id="moreMenuWrapper">
+                    <button type="button" class="more-dots-btn" id="moreDotsBtn" onclick="toggleMoreMenu(event)" title="More options">&#8942;</button>
+                    <div class="more-dropdown" id="moreDropdown">
+                        <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); window.scrollTo({ top: 0, behavior: 'smooth' });">Scroll to Top</button>
+                        <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); openModal('submitInfoModal');">Submission Info</button>
+                        <button type="button" class="more-dropdown-item admin-only-item" id="viewAsUserMenuBtn" style="display:none;" onclick="closeMoreMenu(); toggleUserPreview(true);">View page as user</button>
+                        <button type="button" class="more-dropdown-item admin-only-item" id="exitUserPreviewMenuBtn" style="display:none;" onclick="closeMoreMenu(); toggleUserPreview(false);">Exit user preview (Admin)</button>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -831,13 +978,13 @@
 <div id="adminAuthModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('adminAuthModal')">&times;</span>
-        <h3 id="m-admin-title" class="modal-heading">Admin Access</h3>
+        <h3 class="modal-heading">Admin Access</h3>
         <form onsubmit="handleAdminLogin(event)">
             <div class="admin-form-section" style="margin-bottom:16px;">
-                <label id="m-admin-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Admin Password:</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Admin Password:</label>
                 <input type="password" id="adminPassInput" style="margin-bottom:0;" required>
             </div>
-            <button type="submit" class="btn" id="m-admin-submit" style="width:100%;">Unlock Admin</button>
+            <button type="submit" class="btn" style="width:100%;">Unlock Admin</button>
         </form>
     </div>
 </div>
@@ -846,11 +993,11 @@
 <div id="submitInfoModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <span class="close-btn" onclick="closeModal('submitInfoModal')">&times;</span>
-        <h3 id="m-sub-title" class="modal-heading">Submission Info</h3>
+        <h3 class="modal-heading">Submission Info</h3>
         <div class="admin-form-section" style="margin-bottom:16px;">
-            <p id="m-sub-text" style="color:#cbd5e1; margin:0; line-height:1.5;">Hello, to add levels or be a victor of a level you have to send it in Discord, thanks!</p>
+            <p style="color:#cbd5e1; margin:0; line-height:1.5;">Hello, to add levels or be a victor of a level you have to send it in Discord, thanks!</p>
         </div>
-        <button type="button" class="btn" id="m-sub-close" onclick="closeModal('submitInfoModal')" style="width:100%;">Understood</button>
+        <button type="button" class="btn" onclick="closeModal('submitInfoModal')" style="width:100%;">Understood</button>
     </div>
 </div>
 
@@ -858,13 +1005,13 @@
 <div id="discordModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('discordModal')">&times;</span>
-        <h3 id="m-disc-title" class="modal-heading">Configure Discord Invite</h3>
+        <h3 class="modal-heading">Configure Discord Invite</h3>
         <form onsubmit="handleSaveDiscordUrl(event)">
             <div class="admin-form-section" style="margin-bottom:16px;">
-                <label id="m-disc-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Discord Server URL:</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Discord Server URL:</label>
                 <input type="url" id="discordUrlInput" style="margin-bottom:0;" required>
             </div>
-            <button type="submit" class="btn" id="m-disc-save" style="width:100%;">Save & Upload to Cloud</button>
+            <button type="submit" class="btn" style="width:100%;">Save & Upload to Cloud</button>
         </form>
     </div>
 </div>
@@ -873,13 +1020,13 @@
 <div id="tiktokModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('tiktokModal')">&times;</span>
-        <h3 id="m-tik-title" class="modal-heading">Configure TikTok Link</h3>
+        <h3 class="modal-heading">Configure TikTok Link</h3>
         <form onsubmit="handleSaveTiktokUrl(event)">
             <div class="admin-form-section" style="margin-bottom:16px;">
-                <label id="m-tik-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">TikTok Profile URL:</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">TikTok Profile URL:</label>
                 <input type="url" id="tiktokUrlInput" style="margin-bottom:0;" required>
             </div>
-            <button type="submit" class="btn" id="m-tik-save" style="width:100%;">Save & Upload to Cloud</button>
+            <button type="submit" class="btn" style="width:100%;">Save & Upload to Cloud</button>
         </form>
     </div>
 </div>
@@ -888,27 +1035,19 @@
 <div id="addLevelModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('addLevelModal')">&times;</span>
-        <h3 id="m-add-title" class="modal-heading">Add Level</h3>
+        <h3 class="modal-heading">Add Level</h3>
         <form onsubmit="handleAddNewLevel(event)">
             <div class="admin-form-section">
                 <div class="admin-form-grid">
-                    <div>
-                        <input type="text" id="lvlName" placeholder="Level Name" style="margin-bottom:10px;" required>
-                    </div>
-                    <div>
-                        <input type="text" id="lvlCreator" placeholder="Creator" style="margin-bottom:10px;" required>
-                    </div>
-                    <div>
-                        <input type="text" id="lvlId" placeholder="GD Level ID" style="margin-bottom:0;" required>
-                    </div>
-                    <div>
-                        <input type="number" id="lvlRank" placeholder="Rank (Ex: 1)" style="margin-bottom:0;" required>
-                    </div>
+                    <div><input type="text" id="lvlName" placeholder="Level Name" style="margin-bottom:10px;" required></div>
+                    <div><input type="text" id="lvlCreator" placeholder="Creator" style="margin-bottom:10px;" required></div>
+                    <div><input type="text" id="lvlId" placeholder="GD Level ID" style="margin-bottom:0;" required></div>
+                    <div><input type="number" id="lvlRank" placeholder="Rank (Ex: 1)" style="margin-bottom:0;" required></div>
                 </div>
             </div>
 
             <div class="admin-form-section">
-                <label id="m-add-verifier-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Verifier (pick existing or type new)</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Verifier (pick existing or type new)</label>
                 <input type="text" id="lvlVerifier" placeholder="Verifier name..." oninput="filterVerifierQuickList('add')" style="margin-bottom:8px;" required>
                 <div class="verifier-picker-box" style="margin-bottom:0;">
                     <div class="verifier-quick-row">
@@ -923,32 +1062,32 @@
             <div class="admin-form-section">
                 <input type="url" id="lvlYoutube" placeholder="YouTube URL" required>
 
-                <label id="m-add-img-source-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Level image</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Level image</label>
                 <select id="lvlImageSourceSelect" onchange="toggleLevelImageSourceUI('add')">
-                    <option value="youtube" id="opt-add-img-yt">YouTube link</option>
-                    <option value="link" id="opt-add-img-link">Link</option>
-                    <option value="file" id="opt-add-img-file">File</option>
+                    <option value="youtube">YouTube link</option>
+                    <option value="link">Link</option>
+                    <option value="file">File</option>
                 </select>
 
                 <div id="addLevelLinkBox" class="edit-photo-box" style="display:none; margin-bottom:10px;">
-                    <label id="m-add-link-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
+                    <label style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
                     <img id="addLvlLinkPreview" src="" class="edit-photo-preview" style="display:none;" alt="Link Preview">
                     <input type="url" id="addLvlImageUrl" placeholder="https://..." style="margin-bottom:0;" oninput="updateAddLinkPreview()">
                 </div>
 
                 <div id="addLevelFileBox" class="edit-photo-box" style="display:none; margin-bottom:10px;">
-                    <label id="m-add-file-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Upload image file:</label>
+                    <label style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Upload image file:</label>
                     <input type="file" id="addLvlPhotoFile" accept="image/*" style="margin-bottom:0;" onchange="handleAddPhotoFileChange(event)">
                 </div>
 
-                <label id="m-add-nong" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Uses NONG song?</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Uses NONG song?</label>
                 <select id="lvlNongSelect" style="margin-bottom:0;">
-                    <option value="no" id="opt-nong-no">No</option>
-                    <option value="yes" id="opt-nong-yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
                 </select>
             </div>
 
-            <button type="submit" class="btn" id="m-add-submit" style="width:100%;">Add Level to List</button>
+            <button type="submit" class="btn" style="width:100%;">Add Level to List</button>
         </form>
     </div>
 </div>
@@ -957,29 +1096,21 @@
 <div id="editLevelModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('editLevelModal')">&times;</span>
-        <h3 id="m-edit-title" class="modal-heading">Edit Level</h3>
+        <h3 class="modal-heading">Edit Level</h3>
         <form onsubmit="handleEditLevel(event)">
             <input type="hidden" id="editLvlIdKey">
 
             <div class="admin-form-section">
                 <div class="admin-form-grid">
-                    <div>
-                        <input type="text" id="editLvlName" style="margin-bottom:10px;" required>
-                    </div>
-                    <div>
-                        <input type="text" id="editLvlCreator" style="margin-bottom:10px;" required>
-                    </div>
-                    <div>
-                        <input type="text" id="editLvlCodeId" style="margin-bottom:0;" required>
-                    </div>
-                    <div>
-                        <input type="number" id="editLvlRank" style="margin-bottom:0;" required>
-                    </div>
+                    <div><input type="text" id="editLvlName" style="margin-bottom:10px;" required></div>
+                    <div><input type="text" id="editLvlCreator" style="margin-bottom:10px;" required></div>
+                    <div><input type="text" id="editLvlCodeId" style="margin-bottom:0;" required></div>
+                    <div><input type="number" id="editLvlRank" style="margin-bottom:0;" required></div>
                 </div>
             </div>
 
             <div class="admin-form-section">
-                <label id="m-edit-verifier-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Verifier (pick existing or type new)</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Verifier (pick existing or type new)</label>
                 <input type="text" id="editLvlVerifier" oninput="filterVerifierQuickList('edit')" style="margin-bottom:8px;" required>
                 <div class="verifier-picker-box" style="margin-bottom:0;">
                     <div class="verifier-quick-row">
@@ -994,34 +1125,34 @@
             <div class="admin-form-section">
                 <input type="url" id="editLvlYoutube" oninput="updateEditPreview()" required>
 
-                <label id="m-edit-img-source-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Level image</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Level image</label>
                 <select id="editLvlImageSourceSelect" onchange="toggleLevelImageSourceUI('edit')">
-                    <option value="youtube" id="opt-edit-img-yt">YouTube link</option>
-                    <option value="link" id="opt-edit-img-link">Link</option>
-                    <option value="file" id="opt-edit-img-file">File</option>
+                    <option value="youtube">YouTube link</option>
+                    <option value="link">Link</option>
+                    <option value="file">File</option>
                 </select>
 
                 <div id="editLevelLinkBox" class="edit-photo-box" style="display:none; margin-bottom:10px;">
-                    <label id="m-edit-link-label" style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
+                    <label style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
                     <img id="editLvlLinkPreview" src="" class="edit-photo-preview" alt="Link Preview">
                     <input type="url" id="editLvlImageUrl" placeholder="https://..." style="margin-bottom:8px;" oninput="updateEditPreview()">
-                    <button type="button" class="btn-secondary" id="clearLinkThumbBtn" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
+                    <button type="button" class="btn-secondary" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
                 </div>
 
                 <div id="editLevelFileBox" class="edit-photo-box" style="display:none; margin-bottom:10px;">
-                    <label id="m-edit-photo-label" style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Level Photo / Thumbnail:</label>
+                    <label style="font-size:0.88rem; color:#cbd5e1; display:block; margin-bottom:6px;">Level Photo / Thumbnail:</label>
                     <img id="editLvlPhotoPreview" src="" class="edit-photo-preview" alt="Level Preview">
                     <input type="file" id="editLvlPhotoFile" accept="image/*" style="margin-bottom:8px;" onchange="handleEditPhotoFileChange(event)">
-                    <button type="button" class="btn-secondary" id="clearCustomThumbBtn" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
+                    <button type="button" class="btn-secondary" onclick="clearCustomLevelThumb()">Use YouTube Thumbnail</button>
                 </div>
 
                 <select id="editLvlNongSelect" style="margin-bottom:0;">
-                    <option value="no" id="edit-opt-nong-no">No</option>
-                    <option value="yes" id="edit-opt-nong-yes">Yes</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
                 </select>
             </div>
 
-            <button type="submit" class="btn" id="m-edit-submit" style="width:100%;">Save Changes</button>
+            <button type="submit" class="btn" style="width:100%;">Save Changes</button>
         </form>
     </div>
 </div>
@@ -1030,31 +1161,31 @@
 <div id="editPlayerPhotoModal" class="modal">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal('editPlayerPhotoModal')">&times;</span>
-        <h3 id="m-player-photo-title" class="modal-heading">Change Player Photo</h3>
+        <h3 class="modal-heading">Change Player Photo</h3>
         <form onsubmit="handleSavePlayerPhoto(event)">
             <input type="hidden" id="editPlayerNameKey">
             <div class="admin-form-section" style="margin-bottom:16px;">
                 <p id="editPlayerNameDisplay" style="margin:0 0 12px 0; font-weight:800; font-size:1.05rem; color:var(--accent-gold);"></p>
 
-                <label id="m-player-img-source-label" style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Player image</label>
+                <label style="font-size:0.88rem; color:#cbd5e1; font-weight:600;">Player image</label>
                 <select id="playerImageSourceSelect" onchange="togglePlayerImageSourceUI()">
-                    <option value="link" id="opt-player-img-link">Link</option>
-                    <option value="file" id="opt-player-img-file">File</option>
+                    <option value="link">Link</option>
+                    <option value="file">File</option>
                 </select>
 
                 <div id="playerLinkBox" class="edit-photo-box" style="margin-bottom:0;">
-                    <label id="m-player-link-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
+                    <label style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">Image link (URL):</label>
                     <img id="playerLinkPreview" src="" class="player-link-preview" alt="Player Preview" onerror="this.src=DEFAULT_AVATAR">
                     <input type="url" id="playerImageUrl" placeholder="https://..." style="margin-bottom:0;" oninput="updatePlayerLinkPreview()">
                 </div>
 
                 <div id="playerFileBox" class="edit-photo-box" style="display:none; margin-bottom:0;">
-                    <label id="m-player-photo-label" style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">New Photo:</label>
+                    <label style="font-size:0.86rem; color:#cbd5e1; display:block; margin-bottom:6px;">New Photo:</label>
                     <input type="file" id="playerPhotoFile" accept="image/*" style="margin-bottom:0;" onchange="handlePlayerPhotoFileChange(event)">
                 </div>
             </div>
 
-            <button type="submit" class="btn" id="m-player-photo-save" style="width:100%;">Save Photo</button>
+            <button type="submit" class="btn" style="width:100%;">Save Photo</button>
         </form>
     </div>
 </div>
@@ -1063,7 +1194,7 @@
 <div id="playerDetailModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <span class="close-btn" onclick="closeModal('playerDetailModal')">&times;</span>
-        <img id="detailPlayerAvatar" src="" class="player-profile-avatar" alt="Player Avatar">
+        <img id="detailPlayerAvatar" src="" class="player-profile-avatar" alt="Player Avatar" loading="lazy">
         <h3 id="detailPlayerName" style="margin:0 0 6px 0; color:var(--accent-bright); font-size:1.4rem; font-weight:800;"></h3>
         <p id="detailPlayerMeta" style="margin:0 0 12px 0; color:var(--accent-gold); font-size:0.95rem; font-weight:700;"></p>
 
@@ -1089,13 +1220,13 @@
             </div>
             <div class="detail-id-box">
                 <span id="modalLevelIdText" style="font-weight:800; color:var(--accent-gold); font-size:0.98rem;">ID: </span>
-                <button type="button" class="btn-copy" id="m-copy-btn" onclick="copyLevelId()">Copy ID</button>
+                <button type="button" class="btn-copy" onclick="copyLevelId()">Copy ID</button>
             </div>
         </div>
 
         <div class="victors-section">
             <div class="victors-header">
-                <strong id="m-victors-title" style="color:var(--accent-bright); font-size:0.98rem;">Victors</strong>
+                <strong style="color:var(--accent-bright); font-size:0.98rem;">Victors</strong>
                 <button type="button" class="btn" id="addVictorBtn" onclick="handleAddVictor()" style="display:none; font-size:0.78rem; padding:5px 11px;">+ Add Victor</button>
             </div>
             <div id="modalVictorsList" class="victors-list"></div>
@@ -1109,84 +1240,30 @@
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
+    const JSONBIN_LIMIT_BYTES = 100 * 1024;
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#182238"/><circle cx="60" cy="46" r="22" fill="#60a5fa"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#60a5fa"/></svg>`);
 
     let dbData = { levels: [], discordUrl: "", tiktokUrl: "", playerPhotos: {} };
     let currentTab = "list";
-    let currentLang = localStorage.getItem("gd_lang") || "en";
     let isHorizontalView = false;
+    let isUserPreview = false;
     let selectedLevelObj = null;
     let addPendingCustomThumb = "";
     let editPendingCustomThumb = "";
 
-    const i18n = {
-        en: {
-            title: "THE REMAKE LIST",
-            tabList: "List", tabPlayers: "Players",
-            addLevel: "+ Add Level",
-            viewVertical: "View: Vertical", viewHorizontal: "View: Horizontal",
-            noLevels: "No levels added yet.", noPlayers: "No players yet.",
-            by: "By", verifiedBy: "Verified by", edit: "Edit", del: "Delete",
-            copied: "ID copied!", adminOn: "Admin mode enabled!", adminOff: "Wrong password.",
-            changePhotoTitle: "Change Player Photo",
-            playerImageLabel: "Player image",
-            newPhotoLabel: "New Photo:",
-            savePhoto: "Save Photo",
-            verifierLabel: "Verifier (pick existing or type new)",
-            quickPickPlaceholder: "-- Quick pick player --",
-            levelImageLabel: "Level image",
-            imgSourceYoutube: "YouTube link",
-            imgSourceLink: "Link",
-            imgSourceFile: "File",
-            imgLinkLabel: "Image link (URL):",
-            addFileLabel: "Upload image file:",
-            editPhotoLabel: "Level Photo / Thumbnail:",
-            useYtThumbBtn: "Use YouTube Thumbnail",
-            imageOver30Kb: (kb) => `Warning: This image weighs ${kb} KB (over 30 KB).\n\nAviso: Esta imagen pesa ${kb} KB (más de 30 KB).`,
-            completedLevelsTitle: "Completed Levels",
-            noCompletedLevels: "No completed levels recorded yet.",
-            roleVerifier: "Verifier",
-            roleVictor: "Victor",
-            delLvlConfirm1: (name) => `Delete level "${name}"? (Confirmation 1 of 3)`,
-            delLvlConfirm2: (name) => `Are you sure you want to delete "${name}"? Points and records will be removed. (Confirmation 2 of 3)`,
-            delLvlConfirm3: (name) => `FINAL WARNING: Permanently delete "${name}" right now? (Confirmation 3 of 3)`,
-            delConfirm1: (name) => `Delete ${name} from players and level records? (Step 1/2)`,
-            delConfirm2: (name) => `Are you 100% sure you want to permanently remove ${name}? (Step 2/2)`
-        },
-        es: {
-            title: "LA REMAKE LIST",
-            tabList: "Lista", tabPlayers: "Jugadores",
-            addLevel: "+ Añadir Nivel",
-            viewVertical: "Vista: Vertical", viewHorizontal: "Vista: Horizontal",
-            noLevels: "No hay niveles añadidos.", noPlayers: "No hay jugadores.",
-            by: "Por", verifiedBy: "Verificado por", edit: "Editar", del: "Eliminar",
-            copied: "¡ID copiado!", adminOn: "¡Modo admin activado!", adminOff: "Contraseña incorrecta.",
-            changePhotoTitle: "Cambiar Foto del Player",
-            playerImageLabel: "Imagen del player",
-            newPhotoLabel: "Nueva Foto:",
-            savePhoto: "Guardar Foto",
-            verifierLabel: "Verificador (elige uno existente o escribe uno nuevo)",
-            quickPickPlaceholder: "-- Selección rápida de player --",
-            levelImageLabel: "Imagen del nivel",
-            imgSourceYoutube: "Link de YouTube",
-            imgSourceLink: "Link",
-            imgSourceFile: "Archivo",
-            imgLinkLabel: "Link de la imagen (URL):",
-            addFileLabel: "Subir archivo de imagen:",
-            editPhotoLabel: "Foto / Miniatura del Nivel:",
-            useYtThumbBtn: "Usar miniatura de YouTube",
-            imageOver30Kb: (kb) => `Aviso: Esta imagen pesa ${kb} KB (más de 30 KB).\n\nWarning: This image weighs ${kb} KB (over 30 KB).`,
-            completedLevelsTitle: "Niveles completados",
-            noCompletedLevels: "Aún no tiene niveles completados registrados.",
-            roleVerifier: "Verificador",
-            roleVictor: "Victor",
-            delLvlConfirm1: (name) => `¿Eliminar el nivel "${name}"? (Confirmación 1 de 3)`,
-            delLvlConfirm2: (name) => `¿Seguro que quieres borrar "${name}"? Se perderán sus datos en la lista. (Confirmación 2 de 3)`,
-            delLvlConfirm3: (name) => `ÚLTIMA CONFIRMACIÓN: ¿Borrar permanentemente "${name}" ahora mismo? (Confirmación 3 de 3)`,
-            delConfirm1: (name) => `¿Eliminar a ${name} de los players y registros de niveles? (Paso 1/2)`,
-            delConfirm2: (name) => `¿Estás seguro de borrar permanentemente a ${name}? (Paso 2/2)`
-        }
-    };
+    function isRealAdmin() {
+        return localStorage.getItem("gd_is_admin") === "true";
+    }
+
+    function isEffectiveAdmin() {
+        return isRealAdmin() && !isUserPreview;
+    }
+
+    function setLoadingState(loading) {
+        const overlay = document.getElementById("listLoadingOverlay");
+        if (!overlay) return;
+        overlay.classList.toggle("hidden", !loading);
+    }
 
     const particleContainer = document.getElementById("particleContainer");
     for (let i = 0; i < 18; i++) {
@@ -1213,6 +1290,35 @@
         }
     });
 
+    function toggleMoreMenu(e) {
+        e.stopPropagation();
+        document.getElementById("moreDropdown").classList.toggle("open");
+    }
+
+    function closeMoreMenu() {
+        document.getElementById("moreDropdown").classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+        const wrapper = document.getElementById("moreMenuWrapper");
+        if (wrapper && !wrapper.contains(e.target)) {
+            closeMoreMenu();
+        }
+    });
+
+    function toggleUserPreview(enable) {
+        if (!isRealAdmin()) return;
+        isUserPreview = Boolean(enable);
+        refreshUI();
+    }
+
+    function updateJsonbinSizeBadge() {
+        const bytes = new Blob([JSON.stringify(sanitizeBinData(dbData))]).size;
+        const usedKb = (bytes / 1024).toFixed(1);
+        const totalKb = Math.round(JSONBIN_LIMIT_BYTES / 1024);
+        document.getElementById("jsonbinSizeText").innerText = `${usedKb} KB / ${totalKb} KB`;
+    }
+
     function openModal(id) { document.getElementById(id).style.display = "flex"; }
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
@@ -1220,7 +1326,7 @@
         if (!file) return;
         if (file.size > MAX_IMAGE_BYTES) {
             const kb = (file.size / 1024).toFixed(1);
-            alert(i18n[currentLang].imageOver30Kb(kb));
+            alert(`Warning: This image weighs ${kb} KB (over 30 KB).`);
         }
     }
 
@@ -1321,20 +1427,16 @@
         const pass = document.getElementById("adminPassInput").value;
         if (pass === ADMIN_PASSWORD) {
             localStorage.setItem("gd_is_admin", "true");
+            isUserPreview = false;
             closeModal("adminAuthModal");
             refreshUI();
-            alert(i18n[currentLang].adminOn);
+            alert("Admin mode enabled!");
         } else {
             localStorage.setItem("gd_is_admin", "false");
+            isUserPreview = false;
             refreshUI();
-            alert(i18n[currentLang].adminOff);
+            alert("Wrong password.");
         }
-    }
-
-    function setLanguage(lang) {
-        currentLang = lang;
-        localStorage.setItem("gd_lang", lang);
-        refreshUI();
     }
 
     function switchTab(tab) {
@@ -1384,6 +1486,7 @@
     }
 
     async function fetchCloudData() {
+        setLoadingState(true);
         try {
             const res = await fetch(`${JSONBIN_URL}/latest`, {
                 headers: { "X-Master-Key": MASTER_KEY }
@@ -1396,8 +1499,10 @@
             }
         } catch (err) {
             console.error(err);
+        } finally {
+            refreshUI();
+            setLoadingState(false);
         }
-        refreshUI();
     }
 
     async function saveCloudData() {
@@ -1418,6 +1523,7 @@
                 body: payload
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            updateJsonbinSizeBadge();
             return true;
         } catch (err) {
             alert(`Cloud sync error. Please try again. (${err.message})`);
@@ -1440,7 +1546,6 @@
     }
 
     function populateVerifierPickers(mode) {
-        const t = i18n[currentLang];
         const isAdd = mode === "add";
         const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
         const selectEl = document.getElementById(isAdd ? "addVerifierSelect" : "editVerifierSelect");
@@ -1454,7 +1559,7 @@
             : allNames;
 
         const currentVal = inputEl.value.trim();
-        selectEl.innerHTML = `<option value="">${t.quickPickPlaceholder}</option>`;
+        selectEl.innerHTML = `<option value="">-- Quick pick player --</option>`;
         allNames.forEach((name) => {
             const opt = document.createElement("option");
             opt.value = name;
@@ -1500,7 +1605,7 @@
                 completed.push({
                     name: lvl.name,
                     rank: lvl.rank,
-                    role: isVerifier ? i18n[currentLang].roleVerifier : i18n[currentLang].roleVictor
+                    role: isVerifier ? "Verifier" : "Victor"
                 });
             }
         });
@@ -1509,7 +1614,6 @@
 
     function openPlayerDetail(encodedName, rankPosition, points) {
         const name = decodeURIComponent(encodedName);
-        const t = i18n[currentLang];
         const photo = (dbData.playerPhotos && dbData.playerPhotos[name]) || DEFAULT_AVATAR;
         const completed = getCompletedLevelsForPlayer(name, dbData.levels || []);
 
@@ -1519,11 +1623,11 @@
 
         document.getElementById("detailPlayerName").innerText = name;
         document.getElementById("detailPlayerMeta").innerText = `#${rankPosition} • ${points} pts`;
-        document.getElementById("detailCompletedTitle").innerText = `${t.completedLevelsTitle} (${completed.length})`;
+        document.getElementById("detailCompletedTitle").innerText = `Completed Levels (${completed.length})`;
 
         const listBox = document.getElementById("detailCompletedLevels");
         if (!completed.length) {
-            listBox.innerHTML = `<p style="margin:6px 0; color:var(--text-muted); font-size:0.85rem;">${t.noCompletedLevels}</p>`;
+            listBox.innerHTML = `<p style="margin:6px 0; color:var(--text-muted); font-size:0.85rem;">No completed levels recorded yet.</p>`;
         } else {
             listBox.innerHTML = completed.map((item) => `
                 <div class="completed-item">
@@ -1537,44 +1641,17 @@
     }
 
     function refreshUI() {
-        const t = i18n[currentLang];
-        const isAdmin = localStorage.getItem("gd_is_admin") === "true";
+        const realAdmin = isRealAdmin();
+        const showAdmin = isEffectiveAdmin();
 
-        document.documentElement.lang = currentLang;
-        document.getElementById("btnLangUS").classList.toggle("active", currentLang === "en");
-        document.getElementById("btnLangES").classList.toggle("active", currentLang === "es");
-        document.getElementById("t-pagetitle").innerText = `${t.title} - GD`;
-        document.getElementById("t-title").innerText = t.title;
-        document.getElementById("tabListBtn").innerText = t.tabList;
-        document.getElementById("tabPlayersBtn").innerText = t.tabPlayers;
-        document.getElementById("addLevelBtnText").innerText = t.addLevel;
-        document.getElementById("toggleViewBtn").innerText = isHorizontalView ? t.viewHorizontal : t.viewVertical;
-        document.getElementById("adminActionBar").style.display = isAdmin ? "flex" : "none";
+        document.getElementById("toggleViewBtn").innerText = isHorizontalView ? "View: Horizontal" : "View: Vertical";
+        document.getElementById("adminActionBar").style.display = showAdmin ? "flex" : "none";
+        document.getElementById("adminStorageBadge").style.display = showAdmin ? "inline-flex" : "none";
+        document.getElementById("userPreviewBanner").style.display = (realAdmin && isUserPreview) ? "flex" : "none";
+        document.getElementById("viewAsUserMenuBtn").style.display = (realAdmin && !isUserPreview) ? "block" : "none";
+        document.getElementById("exitUserPreviewMenuBtn").style.display = (realAdmin && isUserPreview) ? "block" : "none";
 
-        document.getElementById("m-player-photo-title").innerText = t.changePhotoTitle;
-        document.getElementById("m-player-img-source-label").innerText = t.playerImageLabel;
-        document.getElementById("opt-player-img-link").innerText = t.imgSourceLink;
-        document.getElementById("opt-player-img-file").innerText = t.imgSourceFile;
-        document.getElementById("m-player-link-label").innerText = t.imgLinkLabel;
-        document.getElementById("m-player-photo-label").innerText = t.newPhotoLabel;
-        document.getElementById("m-player-photo-save").innerText = t.savePhoto;
-        document.getElementById("m-add-verifier-label").innerText = t.verifierLabel;
-        document.getElementById("m-edit-verifier-label").innerText = t.verifierLabel;
-        document.getElementById("m-add-img-source-label").innerText = t.levelImageLabel;
-        document.getElementById("opt-add-img-yt").innerText = t.imgSourceYoutube;
-        document.getElementById("opt-add-img-link").innerText = t.imgSourceLink;
-        document.getElementById("opt-add-img-file").innerText = t.imgSourceFile;
-        document.getElementById("m-add-link-label").innerText = t.imgLinkLabel;
-        document.getElementById("m-add-file-label").innerText = t.addFileLabel;
-        document.getElementById("m-edit-img-source-label").innerText = t.levelImageLabel;
-        document.getElementById("opt-edit-img-yt").innerText = t.imgSourceYoutube;
-        document.getElementById("opt-edit-img-link").innerText = t.imgSourceLink;
-        document.getElementById("opt-edit-img-file").innerText = t.imgSourceFile;
-        document.getElementById("m-edit-link-label").innerText = t.imgLinkLabel;
-        document.getElementById("m-edit-photo-label").innerText = t.editPhotoLabel;
-        document.getElementById("clearCustomThumbBtn").innerText = t.useYtThumbBtn;
-        document.getElementById("clearLinkThumbBtn").innerText = t.useYtThumbBtn;
-
+        updateJsonbinSizeBadge();
         populateVerifierPickers("add");
         populateVerifierPickers("edit");
         renderLists();
@@ -1597,13 +1674,12 @@
     }
 
     function renderLists() {
-        const t = i18n[currentLang];
-        const isAdmin = localStorage.getItem("gd_is_admin") === "true";
+        const showAdmin = isEffectiveAdmin();
         const levels = [...(dbData.levels || [])].sort((a, b) => a.rank - b.rank);
 
         const listEl = document.getElementById("demonList");
         listEl.className = isHorizontalView ? "lista-horizontal" : "lista-vertical";
-        listEl.innerHTML = levels.length ? "" : `<p style="text-align:center; color:var(--text-muted);">${t.noLevels}</p>`;
+        listEl.innerHTML = levels.length ? "" : `<p style="text-align:center; color:var(--text-muted);">No levels added yet.</p>`;
 
         levels.forEach((lvl) => {
             const pts = Math.max(10, Math.round(350 * Math.pow(0.95, lvl.rank - 1)));
@@ -1614,16 +1690,16 @@
             card.onclick = (e) => { if (e.target.tagName !== "BUTTON") openLevelDetail(lvl, thumb); };
             card.innerHTML = `
                 <div class="level-rank-badge">#${lvl.rank}</div>
-                ${thumb ? `<img src="${thumb}" class="thumbnail">` : ""}
+                ${thumb ? `<img src="${thumb}" class="thumbnail" loading="lazy">` : ""}
                 <div class="level-info">
                     <h3 class="level-title">${lvl.name}</h3>
-                    <p class="level-creator">${t.by} <strong>${lvl.creator}</strong> • ${t.verifiedBy} <strong>${lvl.verifier}</strong> ${lvl.usesNong ? '• <strong style="color:#fbbf24;">NONG</strong>' : ""}</p>
+                    <p class="level-creator">By <strong>${lvl.creator}</strong> • Verified by <strong>${lvl.verifier}</strong> ${lvl.usesNong ? '• <strong style="color:#fbbf24;">NONG</strong>' : ""}</p>
                 </div>
                 <div class="level-points">${pts} pts</div>
-                ${isAdmin ? `
+                ${showAdmin ? `
                     <div class="level-actions">
-                        <button type="button" class="btn btn-edit" onclick="openEditLevel('${lvl.id}')">${t.edit}</button>
-                        <button type="button" class="btn btn-danger" style="padding:7px 13px; font-size:0.85rem;" onclick="deleteLevel('${lvl.id}')">${t.del}</button>
+                        <button type="button" class="btn btn-edit" onclick="openEditLevel('${lvl.id}')">Edit</button>
+                        <button type="button" class="btn btn-danger" style="padding:7px 13px; font-size:0.85rem;" onclick="deleteLevel('${lvl.id}')">Delete</button>
                     </div>
                 ` : ""}
             `;
@@ -1633,7 +1709,7 @@
         const playersEl = document.getElementById("playersList");
         playersEl.innerHTML = "";
         const players = getPlayersFromLevels(levels);
-        playersEl.innerHTML = players.length ? "" : `<p style="text-align:center; color:var(--text-muted);">${t.noPlayers}</p>`;
+        playersEl.innerHTML = players.length ? "" : `<p style="text-align:center; color:var(--text-muted);">No players yet.</p>`;
 
         players.forEach((p, idx) => {
             const photo = (dbData.playerPhotos && dbData.playerPhotos[p.name]) || DEFAULT_AVATAR;
@@ -1647,16 +1723,16 @@
             };
             row.innerHTML = `
                 <div class="player-rank">#${idx + 1}</div>
-                <img src="${photo}" class="player-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+                <img src="${photo}" class="player-avatar" loading="lazy" onerror="this.src='${DEFAULT_AVATAR}'">
                 <div class="player-info">
                     <h3 class="player-name">${p.name}</h3>
                     <p class="player-details">${p.points} pts</p>
                 </div>
                 <div class="player-points">${p.points} pts</div>
-                ${isAdmin ? `
+                ${showAdmin ? `
                     <div class="player-actions">
-                        <button type="button" class="btn btn-edit" onclick="event.stopPropagation(); openEditPlayerPhoto('${encoded}')">${t.edit}</button>
-                        <button type="button" class="btn btn-danger" style="padding:7px 13px; font-size:0.85rem;" onclick="event.stopPropagation(); deletePlayerTwice('${encoded}')">${t.del}</button>
+                        <button type="button" class="btn btn-edit" onclick="event.stopPropagation(); openEditPlayerPhoto('${encoded}')">Edit</button>
+                        <button type="button" class="btn btn-danger" style="padding:7px 13px; font-size:0.85rem;" onclick="event.stopPropagation(); deletePlayerTwice('${encoded}')">Delete</button>
                     </div>
                 ` : ""}
             `;
@@ -1671,7 +1747,7 @@
     }
 
     function openEditPlayerPhoto(encodedName) {
-        if (localStorage.getItem("gd_is_admin") !== "true") return;
+        if (!isEffectiveAdmin()) return;
         const name = decodeURIComponent(encodedName);
         const existingPhoto = (dbData.playerPhotos && dbData.playerPhotos[name]) || "";
         const isBase64 = existingPhoto.startsWith("data:");
@@ -1688,7 +1764,7 @@
 
     async function handleSavePlayerPhoto(e) {
         e.preventDefault();
-        if (localStorage.getItem("gd_is_admin") !== "true") return;
+        if (!isEffectiveAdmin()) return;
         const name = document.getElementById("editPlayerNameKey").value;
         const source = document.getElementById("playerImageSourceSelect").value;
         if (!name) return;
@@ -1717,12 +1793,11 @@
     }
 
     async function deletePlayerTwice(encodedName) {
-        if (localStorage.getItem("gd_is_admin") !== "true") return;
+        if (!isEffectiveAdmin()) return;
         const name = decodeURIComponent(encodedName);
-        const t = i18n[currentLang];
 
-        if (!confirm(t.delConfirm1(name))) return;
-        if (!confirm(t.delConfirm2(name))) return;
+        if (!confirm(`Delete ${name} from players and level records? (Step 1/2)`)) return;
+        if (!confirm(`Are you 100% sure you want to permanently remove ${name}? (Step 2/2)`)) return;
 
         const prevLevels = JSON.parse(JSON.stringify(dbData.levels || []));
         const prevPhoto = dbData.playerPhotos[name];
@@ -1743,7 +1818,7 @@
     }
 
     function handleDiscordClick() {
-        if (localStorage.getItem("gd_is_admin") === "true") {
+        if (isEffectiveAdmin()) {
             document.getElementById("discordUrlInput").value = dbData.discordUrl || "";
             openModal("discordModal");
         } else if (dbData.discordUrl) {
@@ -1758,7 +1833,7 @@
     }
 
     function handleTiktokClick() {
-        if (localStorage.getItem("gd_is_admin") === "true") {
+        if (isEffectiveAdmin()) {
             document.getElementById("tiktokUrlInput").value = dbData.tiktokUrl || "";
             openModal("tiktokModal");
         } else if (dbData.tiktokUrl) {
@@ -1927,11 +2002,10 @@
     async function deleteLevel(id) {
         const lvl = (dbData.levels || []).find((x) => x.id === id);
         if (!lvl) return;
-        const t = i18n[currentLang];
 
-        if (!confirm(t.delLvlConfirm1(lvl.name))) return;
-        if (!confirm(t.delLvlConfirm2(lvl.name))) return;
-        if (!confirm(t.delLvlConfirm3(lvl.name))) return;
+        if (!confirm(`Delete level "${lvl.name}"? (Confirmation 1 of 3)`)) return;
+        if (!confirm(`Are you sure you want to delete "${lvl.name}"? Points and records will be removed. (Confirmation 2 of 3)`)) return;
+        if (!confirm(`FINAL WARNING: Permanently delete "${lvl.name}" right now? (Confirmation 3 of 3)`)) return;
 
         const prev = [...dbData.levels];
         dbData.levels = dbData.levels.filter((x) => x.id !== id);
@@ -1940,26 +2014,26 @@
 
     function openLevelDetail(lvl, thumb) {
         selectedLevelObj = lvl;
-        const isAdmin = localStorage.getItem("gd_is_admin") === "true";
+        const showAdmin = isEffectiveAdmin();
         const resolvedThumb = thumb || getLevelThumbnail(lvl);
         document.getElementById("modalLevelTitle").innerText = `#${lvl.rank} • ${lvl.name}`;
-        document.getElementById("modalLevelCreators").innerHTML = `${i18n[currentLang].by} <strong>${lvl.creator}</strong> • ${i18n[currentLang].verifiedBy} <strong>${lvl.verifier}</strong>`;
+        document.getElementById("modalLevelCreators").innerHTML = `By <strong>${lvl.creator}</strong> • Verified by <strong>${lvl.verifier}</strong>`;
         document.getElementById("modalYoutubeAnchor").href = lvl.youtubeUrl || "#";
         document.getElementById("modalYoutubeThumbImg").src = resolvedThumb || "https://via.placeholder.com/460x190";
         document.getElementById("modalLevelIdText").innerText = `ID: ${lvl.levelId}`;
-        document.getElementById("addVictorBtn").style.display = isAdmin ? "inline-block" : "none";
+        document.getElementById("addVictorBtn").style.display = showAdmin ? "inline-block" : "none";
         renderVictors();
         openModal("levelDetailModal");
     }
 
     function renderVictors() {
-        const isAdmin = localStorage.getItem("gd_is_admin") === "true";
+        const showAdmin = isEffectiveAdmin();
         const box = document.getElementById("modalVictorsList");
         box.innerHTML = "";
         (selectedLevelObj?.victors || []).forEach((v) => {
             const badge = document.createElement("div");
             badge.className = "victor-badge";
-            badge.innerHTML = `<span>${v}</span>${isAdmin ? `<span class="victor-del" onclick="removeVictor('${v}')">×</span>` : ""}`;
+            badge.innerHTML = `<span>${v}</span>${showAdmin ? `<span class="victor-del" onclick="removeVictor('${v}')">×</span>` : ""}`;
             box.appendChild(badge);
         });
     }
@@ -1983,7 +2057,7 @@
 
     function copyLevelId() {
         if (!selectedLevelObj) return;
-        navigator.clipboard.writeText(selectedLevelObj.levelId).then(() => alert(i18n[currentLang].copied));
+        navigator.clipboard.writeText(selectedLevelObj.levelId).then(() => alert("ID copied!"));
     }
 
     fetchCloudData();
