@@ -830,7 +830,33 @@
             box-shadow: 0 12px 28px rgba(56, 189, 248, 0.28);
             background: var(--bg-surface);
             display: block;
-            margin: 0 auto 12px auto;
+            margin: 0 auto 8px auto;
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .player-profile-avatar:hover {
+            transform: scale(1.04);
+            border-color: var(--accent-gold);
+            box-shadow: 0 14px 32px rgba(251, 191, 36, 0.28);
+        }
+
+        .player-avatar-hint {
+            display: inline-block;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: border-color 0.16s ease, color 0.16s ease;
+        }
+
+        .player-avatar-hint:hover {
+            color: var(--accent-cyan);
+            border-color: var(--border-accent);
         }
 
         .player-completed-list {
@@ -1024,6 +1050,11 @@
             padding: 16px;
         }
 
+        #fullPhotoModal {
+            z-index: 1200;
+            background: rgba(2, 4, 9, 0.9);
+        }
+
         .modal-content {
             background: linear-gradient(180deg, #151f36 0%, #0f1627 100%);
             border: 1px solid rgba(148, 163, 184, 0.2);
@@ -1036,6 +1067,35 @@
             overflow-y: auto;
             box-shadow: var(--shadow-modal), inset 0 1px 0 rgba(255, 255, 255, 0.07);
             animation: modalReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .full-photo-modal-content {
+            max-width: 720px;
+            text-align: center;
+        }
+
+        .full-photo-stage {
+            background: #070b14;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 220px;
+            max-height: 68vh;
+            overflow: hidden;
+        }
+
+        .full-photo-img {
+            max-width: 100%;
+            max-height: 62vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: var(--radius-md);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
         }
 
         .modal-heading {
@@ -1556,7 +1616,8 @@
 <div id="playerDetailModal" class="modal">
     <div class="modal-content" style="text-align:center;">
         <span class="close-btn" onclick="closeModal('playerDetailModal')">&times;</span>
-        <img id="detailPlayerAvatar" src="" class="player-profile-avatar" alt="Player Avatar" loading="lazy">
+        <img id="detailPlayerAvatar" src="" class="player-profile-avatar" alt="Player Avatar" title="Click to view full image" onclick="openFullPlayerPhoto()">
+        <div><span class="player-avatar-hint" onclick="openFullPlayerPhoto()">Tap photo for full view</span></div>
         <h3 id="detailPlayerName" style="margin:0 0 6px 0; font-family:var(--font-display); color:var(--text-primary); font-size:1.38rem; font-weight:700;"></h3>
         <p id="detailPlayerMeta" style="margin:0 0 12px 0; font-family:var(--font-display); color:var(--accent-gold); font-size:0.92rem; font-weight:700;"></p>
 
@@ -1564,6 +1625,18 @@
             <div id="detailCompletedTitle" style="font-weight:700; color:var(--accent-cyan); margin-bottom:8px; font-size:0.88rem;">Completed Levels</div>
             <div id="detailCompletedLevels"></div>
         </div>
+    </div>
+</div>
+
+<!-- Full Player Photo Modal (Lightbox without leaving page) -->
+<div id="fullPhotoModal" class="modal">
+    <div class="modal-content full-photo-modal-content">
+        <span class="close-btn" onclick="closeModal('fullPhotoModal')">&times;</span>
+        <h3 id="fullPhotoPlayerName" class="modal-heading" style="text-align:left;">Full Photo</h3>
+        <div class="full-photo-stage">
+            <img id="fullPhotoImg" src="" class="full-photo-img" alt="Full Player Photo">
+        </div>
+        <button type="button" class="btn" onclick="closeModal('fullPhotoModal')" style="width:100%;">Close Full View</button>
     </div>
 </div>
 
@@ -1614,6 +1687,7 @@
     let isHorizontalView = false;
     let isUserPreview = false;
     let selectedLevelObj = null;
+    let currentDetailPlayerName = "";
     let addPendingCustomThumb = "";
     let editPendingCustomThumb = "";
     let isMovingLevel = false;
@@ -1680,6 +1754,27 @@
             editPopup.classList.remove("open");
         }
     });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            const fullPhotoEl = document.getElementById("fullPhotoModal");
+            if (fullPhotoEl && fullPhotoEl.style.display === "flex") {
+                closeModal("fullPhotoModal");
+            }
+        }
+    });
+
+    function openFullPlayerPhoto() {
+        const name = currentDetailPlayerName || document.getElementById("detailPlayerName")?.innerText || "Player";
+        const avatarEl = document.getElementById("detailPlayerAvatar");
+        const src = avatarEl?.src || DEFAULT_AVATAR;
+
+        document.getElementById("fullPhotoPlayerName").innerText = name;
+        const fullImg = document.getElementById("fullPhotoImg");
+        fullImg.src = src;
+        fullImg.onerror = () => { fullImg.src = DEFAULT_AVATAR; };
+        openModal("fullPhotoModal");
+    }
 
     function toggleUserPreview(enable) {
         if (!isRealAdmin()) return;
@@ -2151,6 +2246,7 @@
 
     function openPlayerDetail(encodedName, rankPosition, points) {
         const name = decodeURIComponent(encodedName);
+        currentDetailPlayerName = name;
         const photo = (dbData.playerPhotos && dbData.playerPhotos[name]) || DEFAULT_AVATAR;
         const completed = getCompletedLevelsForPlayer(name, dbData.levels || []);
 
