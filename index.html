@@ -749,18 +749,6 @@
             gap: 6px;
         }
 
-        .verifier-picker-box {
-            background: #0c1220;
-            border: 1px solid var(--panel-border);
-            border-radius: 9px;
-            padding: 10px;
-            margin-bottom: 14px;
-        }
-
-        .verifier-quick-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-        .verifier-quick-row select { margin: 0; padding: 8px 10px; font-size: 0.88rem; }
-        .verifier-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 88px; overflow-y: auto; }
-
         .verifier-chip {
             background: #182238;
             color: #e2e8f0;
@@ -1141,15 +1129,7 @@
                     <div class="verifier-popup-title">Existing Players (click to select)</div>
                     <div id="addVerifierPopupItems" class="verifier-popup-items"></div>
                 </div>
-                <input type="text" id="lvlVerifier" placeholder="Verifier name..." oninput="filterVerifierQuickList('add')" style="margin-bottom:8px;" required>
-                <div class="verifier-picker-box" style="margin-bottom:0;">
-                    <div class="verifier-quick-row">
-                        <select id="addVerifierSelect" onchange="pickVerifierFromSelect('add')">
-                            <option value="">-- Quick pick player --</option>
-                        </select>
-                    </div>
-                    <div id="addVerifierChips" class="verifier-chips"></div>
-                </div>
+                <input type="text" id="lvlVerifier" placeholder="Verifier name..." style="margin-bottom:0;" required>
             </div>
 
             <div class="admin-form-section">
@@ -1227,15 +1207,7 @@
                     <div class="verifier-popup-title">Existing Players (click to select)</div>
                     <div id="editVerifierPopupItems" class="verifier-popup-items"></div>
                 </div>
-                <input type="text" id="editLvlVerifier" oninput="filterVerifierQuickList('edit')" style="margin-bottom:8px;" required>
-                <div class="verifier-picker-box" style="margin-bottom:0;">
-                    <div class="verifier-quick-row">
-                        <select id="editVerifierSelect" onchange="pickVerifierFromSelect('edit')">
-                            <option value="">-- Quick pick player --</option>
-                        </select>
-                    </div>
-                    <div id="editVerifierChips" class="verifier-chips"></div>
-                </div>
+                <input type="text" id="editLvlVerifier" style="margin-bottom:0;" required>
             </div>
 
             <div class="admin-form-section">
@@ -1578,7 +1550,7 @@
         document.getElementById("addVerifierPopup")?.classList.remove("open");
         toggleSongLinkField("add");
         toggleLevelImageSourceUI("add");
-        populateVerifierPickers("add");
+        renderVerifierPopupItems("add");
         openModal("addLevelModal");
     }
 
@@ -1859,10 +1831,8 @@
     function selectVerifierName(mode, name) {
         const isAdd = mode === "add";
         const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
-        const selectEl = document.getElementById(isAdd ? "addVerifierSelect" : "editVerifierSelect");
         const popupEl = document.getElementById(isAdd ? "addVerifierPopup" : "editVerifierPopup");
         if (inputEl) inputEl.value = name;
-        if (selectEl) selectEl.value = name;
         if (popupEl) popupEl.classList.remove("open");
     }
 
@@ -1897,55 +1867,6 @@
             renderVerifierPopupItems(mode);
         }
         popupEl.classList.toggle("open", willOpen);
-    }
-
-    function populateVerifierPickers(mode) {
-        const isAdd = mode === "add";
-        const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
-        const selectEl = document.getElementById(isAdd ? "addVerifierSelect" : "editVerifierSelect");
-        const chipsEl = document.getElementById(isAdd ? "addVerifierChips" : "editVerifierChips");
-        if (!inputEl || !selectEl || !chipsEl) return;
-
-        const query = (inputEl.value || "").trim().toLowerCase();
-        const allNames = getAllKnownPlayerNames();
-        const filtered = query
-            ? allNames.filter((name) => name.toLowerCase().includes(query))
-            : allNames;
-
-        const currentVal = inputEl.value.trim();
-        selectEl.innerHTML = `<option value="">-- Quick pick player --</option>`;
-        allNames.forEach((name) => {
-            const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
-            if (name === currentVal) opt.selected = true;
-            selectEl.appendChild(opt);
-        });
-
-        chipsEl.innerHTML = "";
-        filtered.slice(0, 12).forEach((name) => {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "verifier-chip";
-            chip.textContent = name;
-            chip.onclick = () => selectVerifierName(mode, name);
-            chipsEl.appendChild(chip);
-        });
-
-        renderVerifierPopupItems(mode);
-    }
-
-    function filterVerifierQuickList(mode) {
-        populateVerifierPickers(mode);
-    }
-
-    function pickVerifierFromSelect(mode) {
-        const isAdd = mode === "add";
-        const selectEl = document.getElementById(isAdd ? "addVerifierSelect" : "editVerifierSelect");
-        const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
-        if (selectEl && inputEl && selectEl.value) {
-            inputEl.value = selectEl.value;
-        }
     }
 
     function getCompletedLevelsForPlayer(playerName, levels) {
@@ -2005,8 +1926,8 @@
         document.getElementById("exitUserPreviewMenuBtn").style.display = (realAdmin && isUserPreview) ? "block" : "none";
 
         updateJsonbinSizeBadge();
-        populateVerifierPickers("add");
-        populateVerifierPickers("edit");
+        renderVerifierPopupItems("add");
+        renderVerifierPopupItems("edit");
         renderLists();
     }
 
@@ -2401,7 +2322,7 @@
         toggleSongLinkField("edit");
         toggleLevelImageSourceUI("edit");
         updateEditPreview();
-        populateVerifierPickers("edit");
+        renderVerifierPopupItems("edit");
         openModal("editLevelModal");
     }
 
