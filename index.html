@@ -44,9 +44,9 @@
             font-family: var(--font-sans);
             background-color: var(--bg-void);
             background-image:
-                radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.16), transparent 65%),
-                radial-gradient(circle at 12% 25%, rgba(99, 102, 241, 0.09), transparent 45%),
-                radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.07), transparent 40%);
+                radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.17), transparent 65%),
+                radial-gradient(circle at 12% 25%, rgba(99, 102, 241, 0.1), transparent 45%),
+                radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.08), transparent 40%);
             color: var(--text-primary);
             margin: 0;
             padding: 0;
@@ -69,6 +69,38 @@
             border-radius: 50%;
             background: radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(56, 189, 248, 0));
             animation: floatUp 10s infinite linear;
+        }
+
+        /* Interactive Surprise Spark Layer */
+        .spark-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .gd-spark {
+            position: fixed;
+            width: var(--spark-size, 7px);
+            height: var(--spark-size, 7px);
+            border-radius: var(--spark-radius, 2px);
+            background: var(--spark-color, #38bdf8);
+            box-shadow: 0 0 12px var(--spark-color, #38bdf8);
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            animation: sparkBurst var(--spark-life, 650ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sparkBurst {
+            0% {
+                opacity: 0.95;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -36px))) scale(0.15) rotate(var(--rot, 140deg));
+            }
         }
 
         @keyframes floatUp {
@@ -374,6 +406,28 @@
             flex-wrap: wrap;
         }
 
+        .list-stats-strip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .stat-chip strong {
+            color: var(--accent-cyan);
+            font-family: var(--font-display);
+        }
+
         .admin-action-bar { display: none; gap: 10px; }
         .corner-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; flex-wrap: wrap; }
 
@@ -524,6 +578,21 @@
             transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
+        .level-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.13), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .level-card:hover::after {
+            opacity: 1;
+        }
+
         .level-card:hover {
             transform: translateY(-2px);
             background-color: var(--bg-card-hover);
@@ -559,7 +628,7 @@
             background-position: center;
             filter: blur(22px) saturate(1.3) brightness(0.2);
             opacity: 0.65;
-            z-index: 1;
+            z-index: 0;
             transition: transform 0.35s ease, opacity 0.35s ease;
         }
 
@@ -1233,32 +1302,114 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             gap: 8px;
         }
 
-        .victors-list { display: flex; flex-wrap: wrap; gap: 7px; }
-
-        .victor-badge {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border-subtle);
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
+        .victors-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+            gap: 9px;
         }
 
-        .victor-del { color: var(--accent-rose); cursor: pointer; font-weight: 800; }
+        /* Stacked Victor + Enjoyment Box */
+        .victor-box {
+            background: linear-gradient(180deg, #17223d 0%, #10182c 100%);
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            border-radius: var(--radius-md);
+            padding: 10px 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 2px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            transition: transform 0.16s ease, border-color 0.16s ease;
+        }
+
+        .victor-box:hover {
+            transform: translateY(-2px);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .victor-name {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .victor-enjoyment-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        .victor-enjoyment-value {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: var(--accent-gold);
+            line-height: 1.25;
+        }
+
+        .victor-admin-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            padding-top: 5px;
+            border-top: 1px solid rgba(148, 163, 184, 0.14);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .victor-edit-btn {
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: var(--accent-gold);
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .victor-edit-btn:hover {
+            background: rgba(251, 191, 36, 0.25);
+            color: #fef08a;
+        }
+
+        .victor-del {
+            color: var(--accent-rose);
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.9rem;
+            line-height: 1;
+            padding: 0 3px;
+        }
+
         .victor-del:hover { color: #fecdd3; }
+
+        .empty-victors-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            padding: 10px 6px;
+        }
     </style>
 </head>
 <body>
 
 <div class="gd-particles" id="particleContainer"></div>
+<div class="spark-layer" id="sparkLayer"></div>
 
 <header>
     <div class="brand-group" id="brandTrigger">
@@ -1297,6 +1448,11 @@
         <div class="top-toolbar">
             <div id="adminActionBar" class="admin-action-bar">
                 <button type="button" class="btn" id="addLevelBtnText" onclick="openAddLevelModal()">+ Add Level</button>
+            </div>
+
+            <div class="list-stats-strip" id="listStatsStrip">
+                <span class="stat-chip">Levels: <strong id="statLevelsCount">0</strong></span>
+                <span class="stat-chip">Victors: <strong id="statVictorsCount">0</strong></span>
             </div>
 
             <div class="corner-actions">
@@ -1680,6 +1836,28 @@
         return [];
     }
 
+    function normalizeVictorEntry(entry) {
+        if (entry && typeof entry === "object") {
+            return {
+                name: String(entry.name || "").trim(),
+                enjoyment: String(entry.enjoyment || "").trim()
+            };
+        }
+        const raw = String(entry || "").trim();
+        const match = raw.match(/^(.*?)\s*\(([^()]+)\)$/);
+        if (match) {
+            return {
+                name: match[1].trim(),
+                enjoyment: match[2].trim()
+            };
+        }
+        return { name: raw, enjoyment: "" };
+    }
+
+    function getVictorName(entry) {
+        return normalizeVictorEntry(entry).name;
+    }
+
     function isRealAdmin() {
         return localStorage.getItem("gd_is_admin") === "true";
     }
@@ -1706,8 +1884,55 @@
         particleContainer.appendChild(p);
     }
 
+    /* Surprise Interactive Sparks */
+    const sparkLayer = document.getElementById("sparkLayer");
+    const sparkColors = ["#38bdf8", "#fbbf24", "#818cf8", "#34d399"];
+    let lastSparkMoveTime = 0;
+
+    function spawnSparks(x, y, count = 7, spread = 46) {
+        if (!sparkLayer) return;
+        for (let i = 0; i < count; i++) {
+            const spark = document.createElement("span");
+            spark.className = "gd-spark";
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.random() * spread + 14;
+            const dx = Math.cos(angle) * dist;
+            const dy = Math.sin(angle) * dist - 12;
+            const rot = (Math.random() * 280 - 140) + "deg";
+            const size = (Math.random() * 5 + 4).toFixed(1) + "px";
+            const color = sparkColors[Math.floor(Math.random() * sparkColors.length)];
+            const life = Math.round(Math.random() * 260 + 480) + "ms";
+
+            spark.style.left = x + "px";
+            spark.style.top = y + "px";
+            spark.style.setProperty("--dx", dx.toFixed(1) + "px");
+            spark.style.setProperty("--dy", dy.toFixed(1) + "px");
+            spark.style.setProperty("--rot", rot);
+            spark.style.setProperty("--spark-size", size);
+            spark.style.setProperty("--spark-color", color);
+            spark.style.setProperty("--spark-life", life);
+            spark.style.setProperty("--spark-radius", Math.random() > 0.45 ? "50%" : "2px");
+
+            sparkLayer.appendChild(spark);
+            setTimeout(() => spark.remove(), 800);
+        }
+    }
+
+    document.addEventListener("pointermove", (e) => {
+        const now = performance.now();
+        if (now - lastSparkMoveTime > 48) {
+            lastSparkMoveTime = now;
+            spawnSparks(e.clientX, e.clientY, 2, 24);
+        }
+    }, { passive: true });
+
+    document.addEventListener("pointerdown", (e) => {
+        spawnSparks(e.clientX, e.clientY, 10, 56);
+    }, { passive: true });
+
     let clicks = 0, clickTimer = null;
-    document.getElementById("brandTrigger").addEventListener("click", () => {
+    document.getElementById("brandTrigger").addEventListener("click", (e) => {
+        spawnSparks(e.clientX, e.clientY, 16, 72);
         clicks++;
         clearTimeout(clickTimer);
         clickTimer = setTimeout(() => { clicks = 0; }, 500);
@@ -2107,6 +2332,10 @@
         const mergedLevels = rawLevels.map((lvl, idx) => {
             const levelKey = lvl.id || `lvl_${idx}`;
             const mediaEntry = mediaMap[levelKey] || {};
+            const normalizedVictors = toArray(lvl.victors)
+                .map(normalizeVictorEntry)
+                .filter((v) => v.name);
+
             return {
                 id: levelKey,
                 name: lvl.name || "",
@@ -2116,7 +2345,7 @@
                 rank: Number(lvl.rank) || (idx + 1),
                 youtubeUrl: lvl.youtubeUrl || "",
                 usesNong: Boolean(lvl.usesNong),
-                victors: toArray(lvl.victors),
+                victors: normalizedVictors,
                 customThumb: mediaEntry.customThumb || "",
                 nongUrl: mediaEntry.nongUrl || "",
                 newgroundsUrl: mediaEntry.newgroundsUrl || ""
@@ -2144,6 +2373,11 @@
                 nongUrl: lvl.nongUrl || "",
                 newgroundsUrl: lvl.newgroundsUrl || ""
             };
+            const cleanVictors = toArray(lvl.victors)
+                .map(normalizeVictorEntry)
+                .filter((v) => v.name)
+                .map((v) => ({ name: v.name, enjoyment: v.enjoyment }));
+
             return {
                 id: levelKey,
                 name: lvl.name || "",
@@ -2153,7 +2387,7 @@
                 rank: Number(lvl.rank) || (idx + 1),
                 youtubeUrl: lvl.youtubeUrl || "",
                 usesNong: Boolean(lvl.usesNong),
-                victors: toArray(lvl.victors)
+                victors: cleanVictors
             };
         });
 
@@ -2222,7 +2456,8 @@
         (dbData.levels || []).forEach((lvl) => {
             if (lvl.verifier) names.add(lvl.verifier.trim());
             (lvl.victors || []).forEach((v) => {
-                if (v) names.add(v.trim());
+                const vName = getVictorName(v);
+                if (vName) names.add(vName);
             });
         });
         Object.keys(dbData.playerPhotos || {}).forEach((n) => {
@@ -2277,12 +2512,17 @@
         const completed = [];
         sorted.forEach((lvl) => {
             const isVerifier = lvl.verifier === playerName;
-            const isVictor = Array.isArray(lvl.victors) && lvl.victors.includes(playerName);
-            if (isVerifier || isVictor) {
+            const victorMatch = Array.isArray(lvl.victors)
+                ? lvl.victors.map(normalizeVictorEntry).find((v) => v.name === playerName)
+                : null;
+            if (isVerifier || victorMatch) {
+                const roleText = victorMatch && victorMatch.enjoyment
+                    ? `Victor • ${victorMatch.enjoyment}`
+                    : (isVerifier ? "Verifier" : "Victor");
                 completed.push({
                     name: lvl.name,
                     rank: lvl.rank,
-                    role: isVerifier ? "Verifier" : "Victor"
+                    role: roleText
                 });
             }
         });
@@ -2318,6 +2558,15 @@
         openModal("playerDetailModal");
     }
 
+    function updateListStats(levels) {
+        const lvlCountEl = document.getElementById("statLevelsCount");
+        const vicCountEl = document.getElementById("statVictorsCount");
+        const totalLevels = (levels || []).length;
+        const totalVictors = (levels || []).reduce((acc, lvl) => acc + toArray(lvl.victors).length, 0);
+        if (lvlCountEl) lvlCountEl.innerText = String(totalLevels);
+        if (vicCountEl) vicCountEl.innerText = String(totalVictors);
+    }
+
     function refreshUI() {
         const realAdmin = isRealAdmin();
         const showAdmin = isEffectiveAdmin();
@@ -2328,6 +2577,7 @@
         document.getElementById("viewAsUserMenuBtn").style.display = (realAdmin && !isUserPreview) ? "block" : "none";
         document.getElementById("exitUserPreviewMenuBtn").style.display = (realAdmin && isUserPreview) ? "block" : "none";
 
+        updateListStats(dbData.levels || []);
         renderVerifierPopupItems("add");
         renderVerifierPopupItems("edit");
         renderLists();
@@ -2341,7 +2591,8 @@
                 pointsMap[lvl.verifier] = (pointsMap[lvl.verifier] || 0) + pts;
             }
             (lvl.victors || []).forEach((v) => {
-                if (v) pointsMap[v] = (pointsMap[v] || 0) + Math.round(pts * 0.5);
+                const vName = getVictorName(v);
+                if (vName) pointsMap[vName] = (pointsMap[vName] || 0) + Math.round(pts * 0.5);
             });
         });
         return Object.keys(pointsMap)
@@ -2396,6 +2647,7 @@
     function renderLists() {
         const showAdmin = isEffectiveAdmin();
         const levels = [...(dbData.levels || [])].sort((a, b) => a.rank - b.rank);
+        updateListStats(levels);
 
         const listEl = document.getElementById("demonList");
         listEl.className = isHorizontalView ? "lista-horizontal" : "lista-vertical";
@@ -2416,6 +2668,11 @@
             const card = document.createElement("div");
             card.className = `level-card ${topClass}`.trim();
             card.style.setProperty("--card-bg-img", thumb ? `url("${thumb}")` : "none");
+            card.addEventListener("mousemove", (ev) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty("--mx", (ev.clientX - rect.left) + "px");
+                card.style.setProperty("--my", (ev.clientY - rect.top) + "px");
+            });
             card.onclick = (e) => { if (e.target.tagName !== "BUTTON") openLevelDetail(lvl, thumb); };
             card.innerHTML = `
                 <div class="level-rank-badge">#${lvl.rank}</div>
@@ -2537,7 +2794,9 @@
         dbData.levels = (dbData.levels || []).map((lvl) => ({
             ...lvl,
             verifier: lvl.verifier === name ? "" : lvl.verifier,
-            victors: Array.isArray(lvl.victors) ? lvl.victors.filter((v) => v !== name) : []
+            victors: Array.isArray(lvl.victors)
+                ? lvl.victors.map(normalizeVictorEntry).filter((v) => v.name !== name)
+                : []
         }));
         delete dbData.playerPhotos[name];
 
@@ -2822,11 +3081,29 @@
         const showAdmin = isEffectiveAdmin();
         const box = document.getElementById("modalVictorsList");
         box.innerHTML = "";
-        (selectedLevelObj?.victors || []).forEach((v) => {
-            const badge = document.createElement("div");
-            badge.className = "victor-badge";
-            badge.innerHTML = `<span>${v}</span>${showAdmin ? `<span class="victor-del" onclick="removeVictor('${v}')">×</span>` : ""}`;
-            box.appendChild(badge);
+        const list = toArray(selectedLevelObj?.victors).map(normalizeVictorEntry).filter((v) => v.name);
+
+        if (!list.length) {
+            box.innerHTML = `<div class="empty-victors-msg">No victors yet.</div>`;
+            return;
+        }
+
+        list.forEach((v, index) => {
+            const card = document.createElement("div");
+            card.className = "victor-box";
+            const enjoymentText = v.enjoyment || "-";
+            card.innerHTML = `
+                <div class="victor-name">${v.name}</div>
+                <div class="victor-enjoyment-label">Enjoyment</div>
+                <div class="victor-enjoyment-value">${enjoymentText}</div>
+                ${showAdmin ? `
+                    <div class="victor-admin-controls">
+                        <button type="button" class="victor-edit-btn" onclick="editVictorAt(${index})">Edit</button>
+                        <span class="victor-del" title="Remove victor" onclick="removeVictorAt(${index})">×</span>
+                    </div>
+                ` : ""}
+            `;
+            box.appendChild(card);
         });
     }
 
@@ -2834,17 +3111,47 @@
         if (!selectedLevelObj) return;
         const name = prompt("Victor name:")?.trim();
         if (!name) return;
-        selectedLevelObj.victors = selectedLevelObj.victors || [];
-        if (!selectedLevelObj.victors.includes(name)) {
-            selectedLevelObj.victors.push(name);
-            if (await saveCloudData()) { renderVictors(); refreshUI(); }
+        const enjoyment = prompt("Enjoyment (format Z/Y, e.g. 6/7):")?.trim() || "";
+
+        selectedLevelObj.victors = toArray(selectedLevelObj.victors).map(normalizeVictorEntry);
+        const existingIdx = selectedLevelObj.victors.findIndex((x) => x.name.toLowerCase() === name.toLowerCase());
+        if (existingIdx !== -1) {
+            selectedLevelObj.victors[existingIdx] = { name: selectedLevelObj.victors[existingIdx].name, enjoyment };
+        } else {
+            selectedLevelObj.victors.push({ name, enjoyment });
+        }
+
+        if (await saveCloudData()) {
+            renderVictors();
+            refreshUI();
         }
     }
 
-    async function removeVictor(name) {
-        if (!selectedLevelObj) return;
-        selectedLevelObj.victors = (selectedLevelObj.victors || []).filter((x) => x !== name);
-        if (await saveCloudData()) { renderVictors(); refreshUI(); }
+    async function editVictorAt(index) {
+        if (!selectedLevelObj || !isEffectiveAdmin()) return;
+        selectedLevelObj.victors = toArray(selectedLevelObj.victors).map(normalizeVictorEntry);
+        const current = selectedLevelObj.victors[index];
+        if (!current) return;
+
+        const newName = prompt("Victor name:", current.name)?.trim();
+        if (!newName) return;
+        const newEnjoyment = prompt("Enjoyment (format Z/Y, e.g. 6/7):", current.enjoyment || "")?.trim() || "";
+
+        selectedLevelObj.victors[index] = { name: newName, enjoyment: newEnjoyment };
+        if (await saveCloudData()) {
+            renderVictors();
+            refreshUI();
+        }
+    }
+
+    async function removeVictorAt(index) {
+        if (!selectedLevelObj || !isEffectiveAdmin()) return;
+        selectedLevelObj.victors = toArray(selectedLevelObj.victors).map(normalizeVictorEntry);
+        selectedLevelObj.victors.splice(index, 1);
+        if (await saveCloudData()) {
+            renderVictors();
+            refreshUI();
+        }
     }
 
     function copyLevelId() {
