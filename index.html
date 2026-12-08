@@ -1105,6 +1105,10 @@
             padding: 16px;
         }
 
+        #addVictorModal {
+            z-index: 1150;
+        }
+
         #fullPhotoModal {
             z-index: 1200;
             background: rgba(2, 4, 9, 0.9);
@@ -1531,6 +1535,31 @@
                 <input type="url" id="tiktokUrlInput" placeholder="https://www.tiktok.com/@..." style="margin-bottom:0;" required>
             </div>
             <button type="submit" class="btn" style="width:100%;">Save & Upload to Cloud</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Victor Modal -->
+<div id="addVictorModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('addVictorModal')">&times;</span>
+        <h3 class="modal-heading">Add Victor</h3>
+        <form onsubmit="handleConfirmAddVictor(event)">
+            <div class="admin-form-section" style="margin-bottom:16px;">
+                <div class="verifier-label-row">
+                    <span class="admin-section-label" style="margin:0;">Victor Name</span>
+                    <button type="button" class="verifier-help-btn" onclick="toggleVerifierPopup('victor')" title="Select existing player">❓️</button>
+                </div>
+                <div id="victorVerifierPopup" class="verifier-popup-list">
+                    <div class="verifier-popup-title">Existing Players (click to select)</div>
+                    <div id="victorVerifierPopupItems" class="verifier-popup-items"></div>
+                </div>
+                <input type="text" id="victorNameInput" placeholder="Victor name..." style="margin-bottom:12px;" required>
+
+                <label class="field-label">Enjoyment (Z/Y)</label>
+                <input type="text" id="victorEnjoymentInput" placeholder="Example: 6/7" style="margin-bottom:0;">
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Save Victor</button>
         </form>
     </div>
 </div>
@@ -1965,6 +1994,10 @@
         const editPopup = document.getElementById("editVerifierPopup");
         if (editPopup && !e.target.closest("#editVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
             editPopup.classList.remove("open");
+        }
+        const victorPopup = document.getElementById("victorVerifierPopup");
+        if (victorPopup && !e.target.closest("#victorVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
+            victorPopup.classList.remove("open");
         }
     });
 
@@ -2467,16 +2500,31 @@
     }
 
     function selectVerifierName(mode, name) {
-        const isAdd = mode === "add";
-        const inputEl = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
-        const popupEl = document.getElementById(isAdd ? "addVerifierPopup" : "editVerifierPopup");
+        let inputEl = null;
+        let popupEl = null;
+        if (mode === "add") {
+            inputEl = document.getElementById("lvlVerifier");
+            popupEl = document.getElementById("addVerifierPopup");
+        } else if (mode === "edit") {
+            inputEl = document.getElementById("editLvlVerifier");
+            popupEl = document.getElementById("editVerifierPopup");
+        } else if (mode === "victor") {
+            inputEl = document.getElementById("victorNameInput");
+            popupEl = document.getElementById("victorVerifierPopup");
+        }
         if (inputEl) inputEl.value = name;
         if (popupEl) popupEl.classList.remove("open");
     }
 
     function renderVerifierPopupItems(mode) {
-        const isAdd = mode === "add";
-        const popupItemsEl = document.getElementById(isAdd ? "addVerifierPopupItems" : "editVerifierPopupItems");
+        let popupItemsEl = null;
+        if (mode === "add") {
+            popupItemsEl = document.getElementById("addVerifierPopupItems");
+        } else if (mode === "edit") {
+            popupItemsEl = document.getElementById("editVerifierPopupItems");
+        } else if (mode === "victor") {
+            popupItemsEl = document.getElementById("victorVerifierPopupItems");
+        }
         if (!popupItemsEl) return;
 
         const allNames = getAllKnownPlayerNames();
@@ -2497,8 +2545,14 @@
     }
 
     function toggleVerifierPopup(mode) {
-        const isAdd = mode === "add";
-        const popupEl = document.getElementById(isAdd ? "addVerifierPopup" : "editVerifierPopup");
+        let popupEl = null;
+        if (mode === "add") {
+            popupEl = document.getElementById("addVerifierPopup");
+        } else if (mode === "edit") {
+            popupEl = document.getElementById("editVerifierPopup");
+        } else if (mode === "victor") {
+            popupEl = document.getElementById("victorVerifierPopup");
+        }
         if (!popupEl) return;
         const willOpen = !popupEl.classList.contains("open");
         if (willOpen) {
@@ -2516,13 +2570,15 @@
                 ? lvl.victors.map(normalizeVictorEntry).find((v) => v.name === playerName)
                 : null;
             if (isVerifier || victorMatch) {
-                const roleText = victorMatch && victorMatch.enjoyment
-                    ? `Victor • ${victorMatch.enjoyment}`
-                    : (isVerifier ? "Verifier" : "Victor");
+                const roleParts = [];
+                if (isVerifier) roleParts.push("Verifier (110%)");
+                if (victorMatch) {
+                    roleParts.push(victorMatch.enjoyment ? `Victor • ${victorMatch.enjoyment}` : "Victor (100%)");
+                }
                 completed.push({
                     name: lvl.name,
                     rank: lvl.rank,
-                    role: roleText
+                    role: roleParts.join(" + ")
                 });
             }
         });
@@ -2580,19 +2636,28 @@
         updateListStats(dbData.levels || []);
         renderVerifierPopupItems("add");
         renderVerifierPopupItems("edit");
+        renderVerifierPopupItems("victor");
         renderLists();
     }
 
     function getPlayersFromLevels(levels) {
         const pointsMap = {};
         levels.forEach((lvl) => {
-            const pts = Math.max(10, Math.round(350 * Math.pow(0.95, lvl.rank - 1)));
+            const basePts = Math.max(10, Math.round(350 * Math.pow(0.95, lvl.rank - 1)));
+            const verifierPts = Math.round(basePts * 1.1);
+            const victorPts = basePts;
+
             if (lvl.verifier) {
-                pointsMap[lvl.verifier] = (pointsMap[lvl.verifier] || 0) + pts;
+                const vName = String(lvl.verifier).trim();
+                if (vName) {
+                    pointsMap[vName] = (pointsMap[vName] || 0) + verifierPts;
+                }
             }
             (lvl.victors || []).forEach((v) => {
-                const vName = getVictorName(v);
-                if (vName) pointsMap[vName] = (pointsMap[vName] || 0) + Math.round(pts * 0.5);
+                const vicName = getVictorName(v);
+                if (vicName) {
+                    pointsMap[vicName] = (pointsMap[vicName] || 0) + victorPts;
+                }
             });
         });
         return Object.keys(pointsMap)
@@ -3107,12 +3172,23 @@
         });
     }
 
-    async function handleAddVictor() {
-        if (!selectedLevelObj) return;
-        const name = prompt("Victor name:")?.trim();
-        if (!name) return;
-        const enjoyment = prompt("Enjoyment (format Z/Y, e.g. 6/7):")?.trim() || "";
+    function handleAddVictor() {
+        if (!selectedLevelObj || !isEffectiveAdmin()) return;
+        document.getElementById("victorNameInput").value = "";
+        document.getElementById("victorEnjoymentInput").value = "";
+        document.getElementById("victorVerifierPopup")?.classList.remove("open");
+        renderVerifierPopupItems("victor");
+        openModal("addVictorModal");
+    }
 
+    async function handleConfirmAddVictor(e) {
+        e.preventDefault();
+        if (!selectedLevelObj || !isEffectiveAdmin()) return;
+        const name = document.getElementById("victorNameInput").value.trim();
+        if (!name) return;
+        const enjoyment = document.getElementById("victorEnjoymentInput").value.trim() || "";
+
+        const prevVictors = JSON.parse(JSON.stringify(selectedLevelObj.victors || []));
         selectedLevelObj.victors = toArray(selectedLevelObj.victors).map(normalizeVictorEntry);
         const existingIdx = selectedLevelObj.victors.findIndex((x) => x.name.toLowerCase() === name.toLowerCase());
         if (existingIdx !== -1) {
@@ -3122,8 +3198,11 @@
         }
 
         if (await saveCloudData()) {
+            closeModal("addVictorModal");
             renderVictors();
             refreshUI();
+        } else {
+            selectedLevelObj.victors = prevVictors;
         }
     }
 
