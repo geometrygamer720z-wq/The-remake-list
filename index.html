@@ -347,20 +347,6 @@
             min-height: 360px;
         }
 
-        .admin-storage-badge {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            background: rgba(251, 191, 36, 0.08);
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            color: var(--accent-gold);
-            padding: 6px 11px;
-            border-radius: var(--radius-sm);
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-        }
-
         .preview-banner {
             display: none;
             justify-content: space-between;
@@ -1314,10 +1300,6 @@
             </div>
 
             <div class="corner-actions">
-                <div id="adminStorageBadge" class="admin-storage-badge" title="JSONBin payload size vs limit">
-                    <span id="jsonbinSizeText">0 KB / 100 KB</span>
-                </div>
-
                 <button type="button" class="btn view-toggle-btn" id="toggleViewBtn" onclick="toggleListViewMode()">View: Vertical</button>
 
                 <div class="more-menu-wrapper" id="moreMenuWrapper">
@@ -1673,13 +1655,11 @@
 </div>
 
 <script>
-    const BIN_ID = "6af91a2effd5d16053c23e4f";
-    const MASTER_KEY = "$2a$10$dtvPP5l9uDR5mU9t4wLGSuzZAfDsw.HrD/G0wW0mXruYItprbBDC6";
-    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+    const LEVELS_DB_URL = "https://la-remake-list---levels-default-rtdb.firebaseio.com";
+    const MEDIA_DB_URL = "https://remake-list---images-default-rtdb.firebaseio.com";
     const NEW_LEVEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1579222443728445513/Ggd0jdY9Q0nW57aRgm5ESwA_AT3m42-ITJhMHkjtfbcqILiBvEU9G5D3nUc15YG2cvaz";
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
-    const JSONBIN_LIMIT_BYTES = 100 * 1024;
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#141d33"/><circle cx="60" cy="46" r="22" fill="#38bdf8"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#38bdf8"/></svg>`);
 
     let dbData = { levels: [], discordUrl: "", tiktokUrl: "", playerPhotos: {} };
@@ -1691,6 +1671,14 @@
     let addPendingCustomThumb = "";
     let editPendingCustomThumb = "";
     let isMovingLevel = false;
+
+    function toArray(val) {
+        if (Array.isArray(val)) return val.filter((item) => item !== null && item !== undefined);
+        if (val && typeof val === "object") {
+            return Object.values(val).filter((item) => item !== null && item !== undefined);
+        }
+        return [];
+    }
 
     function isRealAdmin() {
         return localStorage.getItem("gd_is_admin") === "true";
@@ -1780,13 +1768,6 @@
         if (!isRealAdmin()) return;
         isUserPreview = Boolean(enable);
         refreshUI();
-    }
-
-    function updateJsonbinSizeBadge() {
-        const bytes = new Blob([JSON.stringify(sanitizeBinData(dbData))]).size;
-        const usedKb = (bytes / 1024).toFixed(1);
-        const totalKb = Math.round(JSONBIN_LIMIT_BYTES / 1024);
-        document.getElementById("jsonbinSizeText").innerText = `${usedKb} KB / ${totalKb} KB`;
     }
 
     function openModal(id) { document.getElementById(id).style.display = "flex"; }
@@ -1946,7 +1927,7 @@
 
     function extractYouTubeId(url) {
         if (!url) return "";
-        const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+        const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
         return m ? m[1] : "";
     }
 
@@ -2117,29 +2098,93 @@
         });
     }
 
-    function sanitizeBinData(raw) {
+    function sanitizeCombinedData(rawLevelsData, rawMediaData) {
+        const mediaMap = rawMediaData?.levelMedia && typeof rawMediaData.levelMedia === "object"
+            ? rawMediaData.levelMedia
+            : {};
+
+        const rawLevels = toArray(rawLevelsData?.levels);
+        const mergedLevels = rawLevels.map((lvl, idx) => {
+            const levelKey = lvl.id || `lvl_${idx}`;
+            const mediaEntry = mediaMap[levelKey] || {};
+            return {
+                id: levelKey,
+                name: lvl.name || "",
+                creator: lvl.creator || "",
+                verifier: lvl.verifier || "",
+                levelId: String(lvl.levelId || ""),
+                rank: Number(lvl.rank) || (idx + 1),
+                youtubeUrl: lvl.youtubeUrl || "",
+                usesNong: Boolean(lvl.usesNong),
+                victors: toArray(lvl.victors),
+                customThumb: mediaEntry.customThumb || "",
+                nongUrl: mediaEntry.nongUrl || "",
+                newgroundsUrl: mediaEntry.newgroundsUrl || ""
+            };
+        });
+
+        const mediaPhotos = rawMediaData?.playerPhotos && typeof rawMediaData.playerPhotos === "object"
+            ? rawMediaData.playerPhotos
+            : {};
+
         return {
-            levels: Array.isArray(raw?.levels) ? raw.levels : [],
-            discordUrl: raw?.discordUrl || "",
-            tiktokUrl: raw?.tiktokUrl || "",
-            playerPhotos: raw?.playerPhotos && typeof raw.playerPhotos === "object" ? raw.playerPhotos : {}
+            levels: mergedLevels,
+            discordUrl: rawLevelsData?.discordUrl || "",
+            tiktokUrl: rawLevelsData?.tiktokUrl || "",
+            playerPhotos: { ...mediaPhotos }
         };
+    }
+
+    function buildFirebasePayloads(data) {
+        const levelMedia = {};
+        const cleanLevels = toArray(data?.levels).map((lvl, idx) => {
+            const levelKey = lvl.id || `lvl_${idx}`;
+            levelMedia[levelKey] = {
+                customThumb: lvl.customThumb || "",
+                nongUrl: lvl.nongUrl || "",
+                newgroundsUrl: lvl.newgroundsUrl || ""
+            };
+            return {
+                id: levelKey,
+                name: lvl.name || "",
+                creator: lvl.creator || "",
+                verifier: lvl.verifier || "",
+                levelId: String(lvl.levelId || ""),
+                rank: Number(lvl.rank) || (idx + 1),
+                youtubeUrl: lvl.youtubeUrl || "",
+                usesNong: Boolean(lvl.usesNong),
+                victors: toArray(lvl.victors)
+            };
+        });
+
+        const levelsPayload = {
+            levels: cleanLevels,
+            discordUrl: data?.discordUrl || "",
+            tiktokUrl: data?.tiktokUrl || ""
+        };
+
+        const mediaPayload = {
+            levelMedia,
+            playerPhotos: data?.playerPhotos && typeof data.playerPhotos === "object" ? data.playerPhotos : {}
+        };
+
+        return { levelsPayload, mediaPayload };
     }
 
     async function fetchCloudData() {
         setLoadingState(true);
         try {
-            const res = await fetch(`${JSONBIN_URL}/latest`, {
-                headers: { "X-Master-Key": MASTER_KEY }
-            });
-            if (res.ok) {
-                const data = await res.json();
-                if (data && data.record) {
-                    dbData = sanitizeBinData(data.record);
-                }
-            }
+            const [levelsRes, mediaRes] = await Promise.all([
+                fetch(`${LEVELS_DB_URL}/.json`),
+                fetch(`${MEDIA_DB_URL}/.json`)
+            ]);
+
+            const levelsJson = levelsRes.ok ? await levelsRes.json() : null;
+            const mediaJson = mediaRes.ok ? await mediaRes.json() : null;
+
+            dbData = sanitizeCombinedData(levelsJson || {}, mediaJson || {});
         } catch (err) {
-            console.error(err);
+            console.error("Firebase load error:", err);
         } finally {
             refreshUI();
             setLoadingState(false);
@@ -2147,27 +2192,27 @@
     }
 
     async function saveCloudData() {
-        const cleanData = sanitizeBinData(dbData);
-        dbData = cleanData;
-        const payload = JSON.stringify(cleanData);
-        if (payload.length > 95000) {
-            alert("Cloud sync error: image or data size exceeds the free cloud limit.");
-            return false;
-        }
+        const { levelsPayload, mediaPayload } = buildFirebasePayloads(dbData);
         try {
-            const res = await fetch(JSONBIN_URL, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-Master-Key": MASTER_KEY
-                },
-                body: payload
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            updateJsonbinSizeBadge();
+            const [levelsRes, mediaRes] = await Promise.all([
+                fetch(`${LEVELS_DB_URL}/.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(levelsPayload)
+                }),
+                fetch(`${MEDIA_DB_URL}/.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(mediaPayload)
+                })
+            ]);
+
+            if (!levelsRes.ok) throw new Error(`Levels DB HTTP ${levelsRes.status}`);
+            if (!mediaRes.ok) throw new Error(`Images/Songs DB HTTP ${mediaRes.status}`);
+
             return true;
         } catch (err) {
-            alert(`Cloud sync error. Please try again. (${err.message})`);
+            alert(`Cloud sync error. Please check Firebase rules and try again. (${err.message})`);
             return false;
         }
     }
@@ -2279,12 +2324,10 @@
 
         document.getElementById("toggleViewBtn").innerText = isHorizontalView ? "View: Horizontal" : "View: Vertical";
         document.getElementById("adminActionBar").style.display = showAdmin ? "flex" : "none";
-        document.getElementById("adminStorageBadge").style.display = showAdmin ? "inline-flex" : "none";
         document.getElementById("userPreviewBanner").style.display = (realAdmin && isUserPreview) ? "flex" : "none";
         document.getElementById("viewAsUserMenuBtn").style.display = (realAdmin && !isUserPreview) ? "block" : "none";
         document.getElementById("exitUserPreviewMenuBtn").style.display = (realAdmin && isUserPreview) ? "block" : "none";
 
-        updateJsonbinSizeBadge();
         renderVerifierPopupItems("add");
         renderVerifierPopupItems("edit");
         renderLists();
@@ -2372,7 +2415,7 @@
 
             const card = document.createElement("div");
             card.className = `level-card ${topClass}`.trim();
-            card.style.setProperty("--card-bg-img", `url('${thumb}')`);
+            card.style.setProperty("--card-bg-img", thumb ? `url("${thumb}")` : "none");
             card.onclick = (e) => { if (e.target.tagName !== "BUTTON") openLevelDetail(lvl, thumb); };
             card.innerHTML = `
                 <div class="level-rank-badge">#${lvl.rank}</div>
