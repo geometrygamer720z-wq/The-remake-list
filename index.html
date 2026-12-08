@@ -1587,7 +1587,7 @@
                     </div>
                     <div>
                         <label class="field-label">Rank</label>
-                        <input type="number" id="lvlRank" placeholder="Rank (Ex: 1)" style="margin-bottom:0;" required>
+                        <input type="number" id="lvlRank" placeholder="Rank (Ex: 1)" min="1" style="margin-bottom:0;" required>
                     </div>
                 </div>
             </div>
@@ -1680,7 +1680,7 @@
                     </div>
                     <div>
                         <label class="field-label">Rank</label>
-                        <input type="number" id="editLvlRank" style="margin-bottom:0;" required>
+                        <input type="number" id="editLvlRank" min="1" style="margin-bottom:0;" required>
                     </div>
                 </div>
             </div>
@@ -1843,6 +1843,8 @@
     const LEVELS_DB_URL = "https://la-remake-list---levels-default-rtdb.firebaseio.com";
     const MEDIA_DB_URL = "https://remake-list---images-default-rtdb.firebaseio.com";
     const NEW_LEVEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1579222443728445513/Ggd0jdY9Q0nW57aRgm5ESwA_AT3m42-ITJhMHkjtfbcqILiBvEU9G5D3nUc15YG2cvaz";
+    const NEW_LEVELS_ROLE_ID = "ID_DEL_ROL_NEW_LEVELS";
+    const WEBHOOK_PING_TEXT = `@everyone <@&${NEW_LEVELS_ROLE_ID}>`;
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#141d33"/><circle cx="60" cy="46" r="22" fill="#38bdf8"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#38bdf8"/></svg>`);
@@ -1885,6 +1887,44 @@
 
     function getVictorName(entry) {
         return normalizeVictorEntry(entry).name;
+    }
+
+    /* Normalizes ranks so there are never duplicate ranks and newly inserted/moved levels sit cleanly */
+    function insertAndNormalizeLevels(levels, priorityLevelId = null) {
+        const list = toArray(levels).map((lvl, idx) => ({
+            ...lvl,
+            rank: Math.max(1, Number(lvl.rank) || (idx + 1)),
+            _origIdx: idx
+        }));
+
+        if (priorityLevelId) {
+            const target = list.find((x) => x.id === priorityLevelId);
+            if (target) {
+                const desiredRank = Math.max(1, Math.min(Number(target.rank) || 1, list.length));
+                list.forEach((item) => {
+                    if (item.id !== priorityLevelId && item.rank >= desiredRank) {
+                        item.rank += 1;
+                    }
+                });
+                target.rank = desiredRank;
+                target._priority = 0;
+            }
+        }
+
+        list.sort((a, b) => {
+            if (a.rank !== b.rank) return a.rank - b.rank;
+            const pa = a._priority ?? 1;
+            const pb = b._priority ?? 1;
+            if (pa !== pb) return pa - pb;
+            return a._origIdx - b._origIdx;
+        });
+
+        return list.map((lvl, idx) => {
+            const copy = { ...lvl, rank: idx + 1 };
+            delete copy._origIdx;
+            delete copy._priority;
+            return copy;
+        });
     }
 
     function isRealAdmin() {
@@ -2248,6 +2288,14 @@
         return `And ${newLvl.name} left ${displaced.name} at Top ${nextRank}`;
     }
 
+    function getWebhookAllowedMentions() {
+        const hasValidRoleId = NEW_LEVELS_ROLE_ID && !NEW_LEVELS_ROLE_ID.startsWith("ID_");
+        return {
+            parse: ["everyone"],
+            roles: hasValidRoleId ? [NEW_LEVELS_ROLE_ID] : []
+        };
+    }
+
     async function sendNewLevelWebhook(lvl, displacedNotice = "") {
         if (!NEW_LEVEL_WEBHOOK_URL) return;
         const embed = {
@@ -2268,9 +2316,15 @@
             embed.image = { url: img.url };
         }
 
+        const payload = {
+            content: WEBHOOK_PING_TEXT,
+            allowed_mentions: getWebhookAllowedMentions(),
+            embeds: [embed]
+        };
+
         if (img.file) {
             const formData = new FormData();
-            formData.append("payload_json", JSON.stringify({ embeds: [embed] }));
+            formData.append("payload_json", JSON.stringify(payload));
             formData.append("files[0]", img.file.blob, img.file.fileName);
             await fetch(NEW_LEVEL_WEBHOOK_URL, {
                 method: "POST",
@@ -2282,7 +2336,7 @@
         await fetch(NEW_LEVEL_WEBHOOK_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ embeds: [embed] })
+            body: JSON.stringify(payload)
         });
     }
 
@@ -2322,13 +2376,19 @@
             embeds.push(embedOther);
         }
 
+        const payload = {
+            content: WEBHOOK_PING_TEXT,
+            allowed_mentions: getWebhookAllowedMentions(),
+            embeds
+        };
+
         const files = [];
         if (imgMoved.file) files.push(imgMoved.file);
         if (imgOther.file) files.push(imgOther.file);
 
         if (files.length > 0) {
             const formData = new FormData();
-            formData.append("payload_json", JSON.stringify({ embeds }));
+            formData.append("payload_json", JSON.stringify(payload));
             files.forEach((f, idx) => {
                 formData.append(`files[${idx}]`, f.blob, f.fileName);
             });
@@ -2342,7 +2402,7 @@
         await fetch(NEW_LEVEL_WEBHOOK_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ embeds })
+            body: JSON.stringify(payload)
         });
     }
 
@@ -2390,7 +2450,7 @@
             : {};
 
         return {
-            levels: mergedLevels,
+            levels: insertAndNormalizeLevels(mergedLevels),
             discordUrl: rawLevelsData?.discordUrl || "",
             tiktokUrl: rawLevelsData?.tiktokUrl || "",
             playerPhotos: { ...mediaPhotos }
@@ -2398,8 +2458,9 @@
     }
 
     function buildFirebasePayloads(data) {
+        const normalizedLevels = insertAndNormalizeLevels(data?.levels || []);
         const levelMedia = {};
-        const cleanLevels = toArray(data?.levels).map((lvl, idx) => {
+        const cleanLevels = normalizedLevels.map((lvl, idx) => {
             const levelKey = lvl.id || `lvl_${idx}`;
             levelMedia[levelKey] = {
                 customThumb: lvl.customThumb || "",
@@ -2459,6 +2520,7 @@
     }
 
     async function saveCloudData() {
+        dbData.levels = insertAndNormalizeLevels(dbData.levels || []);
         const { levelsPayload, mediaPayload } = buildFirebasePayloads(dbData);
         try {
             const [levelsRes, mediaRes] = await Promise.all([
@@ -2562,7 +2624,7 @@
     }
 
     function getCompletedLevelsForPlayer(playerName, levels) {
-        const sorted = [...(levels || [])].sort((a, b) => a.rank - b.rank);
+        const sorted = insertAndNormalizeLevels(levels || []);
         const completed = [];
         sorted.forEach((lvl) => {
             const isVerifier = lvl.verifier === playerName;
@@ -2624,6 +2686,7 @@
     }
 
     function refreshUI() {
+        dbData.levels = insertAndNormalizeLevels(dbData.levels || []);
         const realAdmin = isRealAdmin();
         const showAdmin = isEffectiveAdmin();
 
@@ -2642,7 +2705,8 @@
 
     function getPlayersFromLevels(levels) {
         const pointsMap = {};
-        levels.forEach((lvl) => {
+        const normalized = insertAndNormalizeLevels(levels || []);
+        normalized.forEach((lvl) => {
             const basePts = Math.max(10, Math.round(350 * Math.pow(0.95, lvl.rank - 1)));
             const verifierPts = Math.round(basePts * 1.1);
             const victorPts = basePts;
@@ -2667,7 +2731,7 @@
 
     async function moveLevelRank(id, direction) {
         if (!isEffectiveAdmin() || isMovingLevel) return;
-        const sorted = [...(dbData.levels || [])].sort((a, b) => a.rank - b.rank);
+        const sorted = insertAndNormalizeLevels(dbData.levels || []);
         const idx = sorted.findIndex((x) => x.id === id);
         if (idx === -1) return;
 
@@ -2677,10 +2741,6 @@
         const shouldNotifyBot = confirm("Notify bot?");
         const prevSnapshot = JSON.parse(JSON.stringify(dbData.levels || []));
 
-        sorted.forEach((lvl, i) => {
-            lvl.rank = i + 1;
-        });
-
         const movedLvl = sorted[idx];
         const otherLvl = sorted[targetIdx];
         const currentRank = movedLvl.rank;
@@ -2688,7 +2748,7 @@
         movedLvl.rank = neighborRank;
         otherLvl.rank = currentRank;
 
-        dbData.levels = sorted;
+        dbData.levels = insertAndNormalizeLevels(sorted);
         isMovingLevel = true;
         renderLists();
 
@@ -2697,7 +2757,9 @@
         if (ok) {
             if (shouldNotifyBot) {
                 try {
-                    await sendMoveLevelWebhook(movedLvl, otherLvl, direction);
+                    const updatedMoved = dbData.levels.find((x) => x.id === movedLvl.id) || movedLvl;
+                    const updatedOther = dbData.levels.find((x) => x.id === otherLvl.id) || otherLvl;
+                    await sendMoveLevelWebhook(updatedMoved, updatedOther, direction);
                 } catch (err) {
                     console.error("Move webhook error:", err);
                 }
@@ -2711,7 +2773,8 @@
 
     function renderLists() {
         const showAdmin = isEffectiveAdmin();
-        const levels = [...(dbData.levels || [])].sort((a, b) => a.rank - b.rank);
+        const levels = insertAndNormalizeLevels(dbData.levels || []);
+        dbData.levels = levels;
         updateListStats(levels);
 
         const listEl = document.getElementById("demonList");
@@ -2941,13 +3004,14 @@
         }
 
         const previousLevelsSnapshot = JSON.parse(JSON.stringify(dbData.levels || []));
+        const requestedRank = Math.max(1, Number(document.getElementById("lvlRank").value) || 1);
         const newLvl = {
             id: "lvl_" + Date.now(),
             name: document.getElementById("lvlName").value.trim(),
             creator: document.getElementById("lvlCreator").value.trim(),
             verifier: document.getElementById("lvlVerifier").value.trim(),
             levelId: document.getElementById("lvlId").value.trim(),
-            rank: Number(document.getElementById("lvlRank").value),
+            rank: requestedRank,
             youtubeUrl: document.getElementById("lvlYoutube").value.trim(),
             customThumb: customThumbToSave,
             usesNong,
@@ -2957,11 +3021,13 @@
         };
         const displacedNotice = getDisplacedLevelNotice(newLvl, previousLevelsSnapshot);
 
-        dbData.levels.push(newLvl);
+        dbData.levels = insertAndNormalizeLevels([...previousLevelsSnapshot, newLvl], newLvl.id);
+        const savedNewLvl = dbData.levels.find((x) => x.id === newLvl.id) || newLvl;
+
         if (await saveCloudData()) {
             if (shouldNotifyWebhook) {
                 try {
-                    await sendNewLevelWebhook(newLvl, displacedNotice);
+                    await sendNewLevelWebhook(savedNewLvl, displacedNotice);
                 } catch (err) {
                     console.error("Webhook error:", err);
                 }
@@ -2976,7 +3042,7 @@
             closeModal("addLevelModal");
             refreshUI();
         } else {
-            dbData.levels.pop();
+            dbData.levels = previousLevelsSnapshot;
         }
     }
 
@@ -3075,12 +3141,12 @@
             return;
         }
 
-        const prevSnapshot = { ...lvl };
+        const prevLevelsSnapshot = JSON.parse(JSON.stringify(dbData.levels || []));
         lvl.name = document.getElementById("editLvlName").value.trim();
         lvl.creator = document.getElementById("editLvlCreator").value.trim();
         lvl.verifier = document.getElementById("editLvlVerifier").value.trim();
         lvl.levelId = document.getElementById("editLvlCodeId").value.trim();
-        lvl.rank = Number(document.getElementById("editLvlRank").value);
+        lvl.rank = Math.max(1, Number(document.getElementById("editLvlRank").value) || 1);
         lvl.youtubeUrl = document.getElementById("editLvlYoutube").value.trim();
 
         if (imgSource === "file") {
@@ -3095,11 +3161,13 @@
         lvl.nongUrl = usesNong ? nongUrl : "";
         lvl.newgroundsUrl = !usesNong ? newgroundsUrl : "";
 
+        dbData.levels = insertAndNormalizeLevels(dbData.levels, lvl.id);
+
         if (await saveCloudData()) {
             closeModal("editLevelModal");
             refreshUI();
         } else {
-            Object.assign(lvl, prevSnapshot);
+            dbData.levels = prevLevelsSnapshot;
         }
     }
 
@@ -3112,7 +3180,7 @@
         if (!confirm(`FINAL WARNING: Permanently delete "${lvl.name}" right now? (Confirmation 3 of 3)`)) return;
 
         const prev = [...dbData.levels];
-        dbData.levels = dbData.levels.filter((x) => x.id !== id);
+        dbData.levels = insertAndNormalizeLevels(dbData.levels.filter((x) => x.id !== id));
         if (await saveCloudData()) { refreshUI(); } else { dbData.levels = prev; }
     }
 
