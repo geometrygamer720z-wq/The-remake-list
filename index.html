@@ -69,7 +69,6 @@
             animation: floatUp 13s infinite linear;
         }
 
-        /* Subtle Interactive Spark Layer */
         .spark-layer {
             position: fixed;
             inset: 0;
@@ -118,7 +117,6 @@
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* Toast Notifications */
         .toast-container {
             position: fixed;
             bottom: 20px;
@@ -163,7 +161,6 @@
         .toast-item.warning .toast-dot { background: var(--accent-gold); }
         .toast-item.error .toast-dot { background: var(--accent-rose); }
 
-        /* Header */
         header {
             background: rgba(9, 13, 22, 0.9);
             backdrop-filter: blur(12px);
@@ -237,9 +234,7 @@
             transition: background-color 0.16s ease, color 0.16s ease;
         }
 
-        .nav-tab-btn:hover {
-            color: var(--text-primary);
-        }
+        .nav-tab-btn:hover { color: var(--text-primary); }
 
         .nav-tab-btn.active {
             background: var(--bg-elevated);
@@ -260,17 +255,13 @@
             transition: background-color 0.16s ease, border-color 0.16s ease;
         }
 
-        .social-btn:hover {
-            border-color: var(--border-strong);
-        }
-
+        .social-btn:hover { border-color: var(--border-strong); }
         .discord-bg { background: #232a47; }
         .discord-bg:hover { background: #2c3559; }
         .tiktok-bg { background: #141b29; }
         .tiktok-bg:hover { background: #1c263a; }
         .social-icon { width: 17px; height: 17px; fill: #e2e8f0; }
 
-        /* Buttons */
         .btn {
             font-family: var(--font-sans);
             background: var(--accent-blue);
@@ -385,7 +376,6 @@
             background: #1d2840;
         }
 
-        /* Main Sheet */
         .container {
             max-width: 960px;
             margin: 24px auto;
@@ -527,13 +517,9 @@
             transition: background-color 0.14s ease;
         }
 
-        .more-dropdown-item:hover {
-            background: rgba(148, 163, 184, 0.12);
-        }
-
+        .more-dropdown-item:hover { background: rgba(148, 163, 184, 0.12); }
         .more-dropdown-item.admin-only-item { color: var(--accent-gold-soft); }
 
-        /* Loading Overlay */
         .list-loading-overlay {
             position: absolute;
             inset: 0;
@@ -566,7 +552,6 @@
             color: var(--text-secondary);
         }
 
-        /* List & Cards */
         .lista-vertical {
             display: flex;
             flex-direction: column;
@@ -600,14 +585,9 @@
             border-color: var(--border-strong);
         }
 
-        .level-card.top-1 {
-            border-left: 3px solid var(--accent-gold);
-        }
-
+        .level-card.top-1 { border-left: 3px solid var(--accent-gold); }
         .level-card.top-2,
-        .level-card.top-3 {
-            border-left: 3px solid rgba(148, 163, 184, 0.45);
-        }
+        .level-card.top-3 { border-left: 3px solid rgba(148, 163, 184, 0.45); }
 
         .lista-horizontal .level-card {
             display: flex;
@@ -640,14 +620,8 @@
             text-align: center;
         }
 
-        .level-card.top-1 .level-rank-badge {
-            color: var(--accent-gold-soft);
-        }
-
-        .lista-horizontal .level-rank-badge {
-            text-align: left;
-            font-size: 1.15rem;
-        }
+        .level-card.top-1 .level-rank-badge { color: var(--accent-gold-soft); }
+        .lista-horizontal .level-rank-badge { text-align: left; font-size: 1.15rem; }
 
         .thumbnail {
             width: 140px;
@@ -659,14 +633,8 @@
             flex-shrink: 0;
         }
 
-        .lista-horizontal .thumbnail {
-            width: 100%;
-            height: 142px;
-        }
-
-        .level-info {
-            min-width: 0;
-        }
+        .lista-horizontal .thumbnail { width: 100%; height: 142px; }
+        .level-info { min-width: 0; }
 
         .level-title {
             margin: 0 0 3px 0;
@@ -685,10 +653,7 @@
             line-height: 1.4;
         }
 
-        .level-creator strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
+        .level-creator strong { color: var(--text-primary); font-weight: 600; }
 
         .nong-pill {
             display: inline-block;
@@ -728,12 +693,7 @@
             border-color: rgba(234, 179, 8, 0.35);
         }
 
-        .level-actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
+        .level-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
         .lista-horizontal .level-side-group {
             justify-content: space-between;
@@ -741,12 +701,7 @@
             padding-top: 6px;
         }
 
-        /* Editor / Adder Structured Layout */
-        .editor-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+        .editor-layout { display: flex; flex-direction: column; gap: 12px; }
 
         .live-preview-box {
             background: var(--bg-surface);
@@ -829,34 +784,15 @@
         }
 
         @media (max-width: 520px) {
-            .live-preview-card {
-                grid-template-columns: 34px 72px 1fr;
-            }
-            .live-preview-thumb {
-                width: 72px;
-                height: 42px;
-            }
-            .live-preview-pts {
-                grid-column: 1 / -1;
-                justify-self: start;
-            }
+            .live-preview-card { grid-template-columns: 34px 72px 1fr; }
+            .live-preview-thumb { width: 72px; height: 42px; }
+            .live-preview-pts { grid-column: 1 / -1; justify-self: start; }
         }
 
-        /* Mobile Card Layout Fix */
         @media (max-width: 680px) {
-            header {
-                padding: 11px 16px;
-            }
-
-            h1 {
-                font-size: 1.08rem;
-                letter-spacing: 1px;
-            }
-
-            .list-sheet-panel {
-                padding: 14px;
-                border-radius: var(--radius-lg);
-            }
+            header { padding: 11px 16px; }
+            h1 { font-size: 1.08rem; letter-spacing: 1px; }
+            .list-sheet-panel { padding: 14px; border-radius: var(--radius-lg); }
 
             .level-card {
                 grid-template-columns: 38px 98px 1fr;
@@ -868,31 +804,11 @@
                 min-height: 0;
             }
 
-            .level-rank-badge {
-                grid-area: rank;
-                font-size: 1.04rem;
-                text-align: left;
-            }
-
-            .thumbnail {
-                grid-area: thumb;
-                width: 98px;
-                height: 56px;
-            }
-
-            .level-info {
-                grid-area: info;
-            }
-
-            .level-title {
-                font-size: 1rem;
-                margin-bottom: 2px;
-            }
-
-            .level-creator {
-                font-size: 0.78rem;
-                line-height: 1.35;
-            }
+            .level-rank-badge { grid-area: rank; font-size: 1.04rem; text-align: left; }
+            .thumbnail { grid-area: thumb; width: 98px; height: 56px; }
+            .level-info { grid-area: info; }
+            .level-title { font-size: 1rem; margin-bottom: 2px; }
+            .level-creator { font-size: 0.78rem; line-height: 1.35; }
 
             .level-side-group {
                 grid-area: meta;
@@ -904,13 +820,9 @@
                 gap: 8px;
             }
 
-            .level-points {
-                padding: 4px 9px;
-                font-size: 0.82rem;
-            }
+            .level-points { padding: 4px 9px; font-size: 0.82rem; }
         }
 
-        /* Players */
         .player-card {
             display: flex;
             align-items: center;
@@ -979,9 +891,7 @@
             transition: border-color 0.16s ease;
         }
 
-        .player-profile-avatar:hover {
-            border-color: var(--accent-gold-soft);
-        }
+        .player-profile-avatar:hover { border-color: var(--accent-gold-soft); }
 
         .player-avatar-hint {
             display: inline-block;
@@ -995,10 +905,7 @@
             cursor: pointer;
         }
 
-        .player-avatar-hint:hover {
-            color: var(--text-primary);
-            border-color: var(--border-strong);
-        }
+        .player-avatar-hint:hover { color: var(--text-primary); border-color: var(--border-strong); }
 
         .player-completed-list {
             text-align: left;
@@ -1032,7 +939,6 @@
             white-space: nowrap;
         }
 
-        /* Form Sections inside Modals */
         .admin-form-section {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
@@ -1056,9 +962,7 @@
             gap: 0 12px;
         }
 
-        @media (max-width: 520px) {
-            .admin-form-grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 520px) { .admin-form-grid { grid-template-columns: 1fr; } }
 
         .field-label {
             display: block;
@@ -1119,11 +1023,7 @@
             margin-bottom: 7px;
         }
 
-        .verifier-popup-items {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
+        .verifier-popup-items { display: flex; flex-wrap: wrap; gap: 6px; }
 
         .verifier-chip {
             background: var(--bg-elevated);
@@ -1137,10 +1037,7 @@
             cursor: pointer;
         }
 
-        .verifier-chip:hover {
-            border-color: var(--border-strong);
-            background: #1e2a42;
-        }
+        .verifier-chip:hover { border-color: var(--border-strong); background: #1e2a42; }
 
         .edit-photo-box {
             background: var(--bg-panel);
@@ -1173,7 +1070,6 @@
             background: var(--bg-void);
         }
 
-        /* Modals */
         .modal {
             display: none;
             position: fixed;
@@ -1187,19 +1083,10 @@
             padding: 16px;
         }
 
-        #addVictorModal {
-            z-index: 1150;
-        }
-
-        #fullPhotoModal {
-            z-index: 1200;
-            background: rgba(3, 5, 10, 0.88);
-        }
-
-        #customConfirmModal {
-            z-index: 1400;
-            background: rgba(3, 5, 10, 0.84);
-        }
+        #addVictorModal { z-index: 1150; }
+        #fullPhotoModal { z-index: 1200; background: rgba(3, 5, 10, 0.88); }
+        #webhookDescModal { z-index: 1350; background: rgba(3, 5, 10, 0.82); }
+        #customConfirmModal { z-index: 1400; background: rgba(3, 5, 10, 0.84); }
 
         .modal-content {
             background: var(--bg-panel);
@@ -1215,9 +1102,8 @@
             animation: modalReveal 0.18s ease-out;
         }
 
-        .confirm-modal-content {
-            max-width: 410px;
-        }
+        .confirm-modal-content { max-width: 410px; }
+        .webhook-desc-modal-content { max-width: 440px; }
 
         .confirm-actions {
             display: flex;
@@ -1226,10 +1112,26 @@
             margin-top: 14px;
         }
 
-        .full-photo-modal-content {
-            max-width: 700px;
-            text-align: center;
+        textarea {
+            width: 100%;
+            min-height: 88px;
+            resize: vertical;
+            padding: 9px 12px;
+            margin: 4px 0 4px 0;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-void);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            line-height: 1.45;
+            transition: border-color 0.15s ease;
         }
+
+        textarea::placeholder { color: var(--text-muted); }
+        textarea:focus { outline: none; border-color: var(--border-focus); }
+
+        .full-photo-modal-content { max-width: 700px; text-align: center; }
 
         .full-photo-stage {
             background: var(--bg-void);
@@ -1284,10 +1186,7 @@
             transition: background-color 0.15s ease, color 0.15s ease;
         }
 
-        .close-btn:hover {
-            color: var(--text-primary);
-            background: var(--bg-elevated);
-        }
+        .close-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
 
         input, select {
             width: 100%;
@@ -1302,16 +1201,9 @@
             transition: border-color 0.15s ease;
         }
 
-        input::placeholder {
-            color: var(--text-muted);
-        }
+        input::placeholder { color: var(--text-muted); }
+        input:focus, select:focus { outline: none; border-color: var(--border-focus); }
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--border-focus);
-        }
-
-        /* Detail Modal */
         .detail-hero-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
@@ -1362,9 +1254,7 @@
             border-radius: 6px;
         }
 
-        .detail-song-link:hover {
-            background: rgba(234, 179, 8, 0.18);
-        }
+        .detail-song-link:hover { background: rgba(234, 179, 8, 0.18); }
 
         .detail-id-box {
             background: var(--bg-void);
@@ -1399,7 +1289,6 @@
             gap: 8px;
         }
 
-        /* Stacked Victor + Enjoyment Box */
         .victor-box {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
@@ -1546,6 +1435,22 @@
 
         <div id="listViewContainer"><div id="demonList" class="lista-vertical"></div></div>
         <div id="playersViewContainer" style="display:none;"><div id="playersList"></div></div>
+    </div>
+</div>
+
+<!-- Optional Webhook Description Mini Modal -->
+<div id="webhookDescModal" class="modal">
+    <div class="modal-content webhook-desc-modal-content">
+        <span class="close-btn" id="webhookDescCloseBtn">&times;</span>
+        <h3 class="modal-heading">Level Description</h3>
+        <div class="admin-form-section">
+            <span class="admin-section-label">Optional for Webhook</span>
+            <label class="field-label" for="webhookDescInput">Add a description for the level (optional)</label>
+            <textarea id="webhookDescInput" placeholder="Leave empty to skip..." oninput="updateWebhookDescActionButton()"></textarea>
+        </div>
+        <div class="confirm-actions">
+            <button type="button" class="btn" id="webhookDescSendBtn">Skip</button>
+        </div>
     </div>
 </div>
 
@@ -1976,6 +1881,7 @@
     let editPendingCustomThumb = "";
     let isMovingLevel = false;
     let activeConfirmResolver = null;
+    let activeWebhookDescResolver = null;
 
     function showToast(message, type = "info", duration = 3000) {
         const container = document.getElementById("toastContainer");
@@ -1990,6 +1896,45 @@
             item.style.transition = "all 0.18s ease";
             setTimeout(() => item.remove(), 200);
         }, duration);
+    }
+
+    function updateWebhookDescActionButton() {
+        const input = document.getElementById("webhookDescInput");
+        const sendBtn = document.getElementById("webhookDescSendBtn");
+        if (!input || !sendBtn) return;
+        const hasText = input.value.trim().length > 0;
+        sendBtn.innerText = hasText ? "Send" : "Skip";
+    }
+
+    function askWebhookDescription() {
+        return new Promise((resolve) => {
+            const modal = document.getElementById("webhookDescModal");
+            const input = document.getElementById("webhookDescInput");
+            const sendBtn = document.getElementById("webhookDescSendBtn");
+            const closeBtn = document.getElementById("webhookDescCloseBtn");
+
+            if (activeWebhookDescResolver) {
+                activeWebhookDescResolver("");
+                activeWebhookDescResolver = null;
+            }
+
+            input.value = "";
+            updateWebhookDescActionButton();
+
+            const finish = (textVal) => {
+                modal.style.display = "none";
+                sendBtn.onclick = null;
+                closeBtn.onclick = null;
+                activeWebhookDescResolver = null;
+                resolve(String(textVal || "").trim());
+            };
+
+            activeWebhookDescResolver = finish;
+            sendBtn.onclick = () => finish(input.value.trim());
+            closeBtn.onclick = () => finish("");
+            modal.style.display = "flex";
+            setTimeout(() => input.focus(), 40);
+        });
     }
 
     function askConfirm(message, title = "Confirm Action", confirmLabel = "Confirm", danger = false) {
@@ -2138,7 +2083,6 @@
         particleContainer.appendChild(p);
     }
 
-    /* Subtle Interactive Sparks */
     const sparkLayer = document.getElementById("sparkLayer");
     const sparkColors = ["#60a5fa", "#eab308", "#94a3b8"];
     let lastSparkMoveTime = 0;
@@ -2228,6 +2172,11 @@
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+            const webhookDescEl = document.getElementById("webhookDescModal");
+            if (webhookDescEl && webhookDescEl.style.display === "flex" && activeWebhookDescResolver) {
+                activeWebhookDescResolver("");
+                return;
+            }
             const confirmEl = document.getElementById("customConfirmModal");
             if (confirmEl && confirmEl.style.display === "flex" && activeConfirmResolver) {
                 activeConfirmResolver(false);
@@ -2345,9 +2294,7 @@
         const fallback = (dbData.playerPhotos && dbData.playerPhotos[name]) || DEFAULT_AVATAR;
         const url = (document.getElementById("playerImageUrl")?.value || "").trim();
         const prev = document.getElementById("playerLinkPreview");
-        if (prev) {
-            prev.src = url || fallback;
-        }
+        if (prev) prev.src = url || fallback;
     }
 
     function togglePlayerImageSourceUI() {
@@ -2482,10 +2429,6 @@
         return ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : "";
     }
 
-    function isCatboxUrl(url) {
-        return typeof url === "string" && /catbox\.moe/i.test(url);
-    }
-
     function dataUrlToBlob(dataUrl) {
         if (!dataUrl || !dataUrl.startsWith("data:")) return null;
         const parts = dataUrl.split(",");
@@ -2501,6 +2444,26 @@
         return new Blob([bytes], { type: mime });
     }
 
+    function mimeToExtension(mime) {
+        if (!mime) return "png";
+        if (mime.includes("jpeg") || mime.includes("jpg")) return "jpg";
+        if (mime.includes("webp")) return "webp";
+        if (mime.includes("gif")) return "gif";
+        return "png";
+    }
+
+    async function fetchUrlAsBlob(url) {
+        try {
+            const res = await fetch(url, { mode: "cors" });
+            if (!res.ok) return null;
+            const blob = await res.blob();
+            if (!blob || blob.size === 0) return null;
+            return blob;
+        } catch (_) {
+            return null;
+        }
+    }
+
     async function resolveImageAttachment(lvl, slotIndex) {
         const rawThumb = getLevelThumbnail(lvl);
         if (!rawThumb) return { url: "", file: null };
@@ -2508,7 +2471,7 @@
         if (rawThumb.startsWith("data:")) {
             const blob = dataUrlToBlob(rawThumb);
             if (blob) {
-                const ext = blob.type.includes("jpeg") || blob.type.includes("jpg") ? "jpg" : "png";
+                const ext = mimeToExtension(blob.type);
                 const fileName = `level_${slotIndex}.${ext}`;
                 return {
                     url: `attachment://${fileName}`,
@@ -2518,7 +2481,16 @@
             return { url: "", file: null };
         }
 
-        if (/^https?:\/\//i.test(rawThumb) && !isCatboxUrl(rawThumb)) {
+        if (/^https?:\/\//i.test(rawThumb)) {
+            const downloadedBlob = await fetchUrlAsBlob(rawThumb);
+            if (downloadedBlob) {
+                const ext = mimeToExtension(downloadedBlob.type);
+                const fileName = `level_${slotIndex}.${ext}`;
+                return {
+                    url: `attachment://${fileName}`,
+                    file: { blob: downloadedBlob, fileName }
+                };
+            }
             return { url: rawThumb, file: null };
         }
 
@@ -2543,8 +2515,9 @@
         };
     }
 
-    async function sendNewLevelWebhook(lvl, displacedNotice = "") {
+    async function sendNewLevelWebhook(lvl, displacedNotice = "", customDescription = "") {
         if (!NEW_LEVEL_WEBHOOK_URL) return;
+        const cleanDesc = String(customDescription || "").trim();
         const embed = {
             title: "🆕 New Level Added",
             color: 0x3b82f6,
@@ -2554,6 +2527,15 @@
                 { name: "ID", value: String(lvl.levelId || "N/A"), inline: true }
             ]
         };
+
+        if (cleanDesc) {
+            embed.fields.push({
+                name: "Description",
+                value: cleanDesc,
+                inline: false
+            });
+        }
+
         if (displacedNotice) {
             embed.footer = { text: displacedNotice };
         }
@@ -2569,22 +2551,26 @@
             embeds: [embed]
         };
 
+        let response;
         if (img.file) {
             const formData = new FormData();
             formData.append("payload_json", JSON.stringify(payload));
             formData.append("files[0]", img.file.blob, img.file.fileName);
-            await fetch(NEW_LEVEL_WEBHOOK_URL, {
+            response = await fetch(NEW_LEVEL_WEBHOOK_URL, {
                 method: "POST",
                 body: formData
             });
-            return;
+        } else {
+            response = await fetch(NEW_LEVEL_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
         }
 
-        await fetch(NEW_LEVEL_WEBHOOK_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
+        if (!response.ok) {
+            throw new Error(`Discord webhook HTTP ${response.status}`);
+        }
     }
 
     async function sendMoveLevelWebhook(movedLvl, otherLvl, direction) {
@@ -2604,24 +2590,16 @@
             ]
         };
 
-        const embedOther = {
-            color: 0x60a5fa
-        };
+        const embedOther = { color: 0x60a5fa };
 
         const imgMoved = await resolveImageAttachment(movedLvl, 0);
         const imgOther = await resolveImageAttachment(otherLvl, 1);
 
-        if (imgMoved.url) {
-            embedMoved.image = { url: imgMoved.url };
-        }
-        if (imgOther.url) {
-            embedOther.image = { url: imgOther.url };
-        }
+        if (imgMoved.url) embedMoved.image = { url: imgMoved.url };
+        if (imgOther.url) embedOther.image = { url: imgOther.url };
 
         const embeds = [embedMoved];
-        if (imgOther.url) {
-            embeds.push(embedOther);
-        }
+        if (imgOther.url) embeds.push(embedOther);
 
         const payload = {
             content: WEBHOOK_PING_TEXT,
@@ -2866,9 +2844,7 @@
         }
         if (!popupEl) return;
         const willOpen = !popupEl.classList.contains("open");
-        if (willOpen) {
-            renderVerifierPopupItems(mode);
-        }
+        if (willOpen) renderVerifierPopupItems(mode);
         popupEl.classList.toggle("open", willOpen);
     }
 
@@ -2962,15 +2938,11 @@
 
             if (lvl.verifier) {
                 const vName = String(lvl.verifier).trim();
-                if (vName) {
-                    pointsMap[vName] = (pointsMap[vName] || 0) + verifierPts;
-                }
+                if (vName) pointsMap[vName] = (pointsMap[vName] || 0) + verifierPts;
             }
             (lvl.victors || []).forEach((v) => {
                 const vicName = getVictorName(v);
-                if (vicName) {
-                    pointsMap[vicName] = (pointsMap[vicName] || 0) + victorPts;
-                }
+                if (vicName) pointsMap[vicName] = (pointsMap[vicName] || 0) + victorPts;
             });
         });
         return Object.keys(pointsMap)
@@ -3280,6 +3252,11 @@
             return;
         }
 
+        let webhookDescription = "";
+        if (shouldNotifyWebhook) {
+            webhookDescription = await askWebhookDescription();
+        }
+
         setButtonBusy("addLevelSubmitBtn", true, "Adding...");
 
         let customThumbToSave = "";
@@ -3314,7 +3291,7 @@
         if (ok) {
             if (shouldNotifyWebhook) {
                 try {
-                    await sendNewLevelWebhook(savedNewLvl, displacedNotice);
+                    await sendNewLevelWebhook(savedNewLvl, displacedNotice, webhookDescription);
                 } catch (err) {
                     console.error("Webhook error:", err);
                     showToast("Level saved, but Discord webhook failed.", "warning");
@@ -3344,9 +3321,7 @@
         const ytId = extractYouTubeId(document.getElementById("editLvlYoutube").value.trim());
         const ytThumb = ytId ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg` : "";
 
-        if (filePreviewEl) {
-            filePreviewEl.src = editPendingCustomThumb || ytThumb;
-        }
+        if (filePreviewEl) filePreviewEl.src = editPendingCustomThumb || ytThumb;
         if (linkPreviewEl) {
             const linkVal = (document.getElementById("editLvlImageUrl")?.value || "").trim();
             linkPreviewEl.src = source === "link" && linkVal ? linkVal : ytThumb;
