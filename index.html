@@ -857,6 +857,20 @@
 
         .editor-layout { display: flex; flex-direction: column; gap: 12px; }
 
+        .hosting-note-box {
+            background: rgba(59, 130, 246, 0.09);
+            border: 1px solid rgba(96, 165, 250, 0.28);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .hosting-note-box strong {
+            color: var(--text-primary);
+        }
+
         .live-preview-box {
             background: var(--bg-surface);
             border: 1px solid var(--border-strong);
@@ -1607,7 +1621,7 @@
                     <button type="button" class="more-dots-btn" id="moreDotsBtn" onclick="toggleMoreMenu(event)" title="More options">&#8942;</button>
                     <div class="more-dropdown" id="moreDropdown">
                         <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); window.scrollTo({ top: 0, behavior: 'smooth' });">Scroll to Top</button>
-                        <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); openModal('submitInfoModal');">Submission Info</button>
+                        <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); openSubmitLevelModal();">Submit Level</button>
                         <button type="button" class="more-dropdown-item admin-only-item" id="viewAsUserMenuBtn" style="display:none;" onclick="closeMoreMenu(); toggleUserPreview(true);">View page as user</button>
                         <button type="button" class="more-dropdown-item admin-only-item" id="exitUserPreviewMenuBtn" style="display:none;" onclick="closeMoreMenu(); toggleUserPreview(false);">Exit user preview (Admin)</button>
                     </div>
@@ -1703,15 +1717,86 @@
     </div>
 </div>
 
-<!-- Submit Info Modal -->
-<div id="submitInfoModal" class="modal">
-    <div class="modal-content" style="text-align:center;">
-        <span class="close-btn" onclick="closeModal('submitInfoModal')">&times;</span>
-        <h3 class="modal-heading" style="text-align:left;">Submission Info</h3>
-        <div class="admin-form-section" style="margin-bottom:14px;">
-            <p style="color:var(--text-secondary); margin:0; line-height:1.6; font-size:0.88rem;">Hello, to add levels or become a victor of a level you need to submit it on Discord. Thanks!</p>
-        </div>
-        <button type="button" class="btn" onclick="closeModal('submitInfoModal')" style="width:100%;">Understood</button>
+<!-- Public Submit Level Modal (Links Only, No Tags, No NONG, No Newgrounds, All Required) -->
+<div id="submitLevelModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('submitLevelModal')">&times;</span>
+        <h3 class="modal-heading">Submit Level</h3>
+        <form id="submitLevelForm" class="editor-layout" onsubmit="handleSubmitLevel(event)" oninput="updateLevelLivePreview('submit')" onchange="updateLevelLivePreview('submit')">
+            <div class="live-preview-box">
+                <div class="live-preview-header">
+                    <span>Preview</span>
+                    <span id="submitPreviewShiftHint" style="color:var(--accent-gold-soft);"></span>
+                </div>
+                <div class="live-preview-card">
+                    <div class="live-preview-rank" id="submitPrevRank">#1</div>
+                    <img src="" alt="Preview" class="live-preview-thumb" id="submitPrevThumb">
+                    <div style="min-width:0;">
+                        <p class="live-preview-title" id="submitPrevTitle">Level Name</p>
+                        <p class="live-preview-sub" id="submitPrevMeta">By Creator • Verifier</p>
+                    </div>
+                    <div class="live-preview-pts" id="submitPrevPts">350 pts</div>
+                </div>
+            </div>
+
+            <div class="admin-form-section">
+                <span class="admin-section-label">Level & Rank</span>
+                <div class="admin-form-grid">
+                    <div>
+                        <label class="field-label">Level Name</label>
+                        <input type="text" id="subLvlName" placeholder="Level Name" style="margin-bottom:9px;" required>
+                    </div>
+                    <div>
+                        <label class="field-label">Creator</label>
+                        <input type="text" id="subLvlCreator" placeholder="Creator" style="margin-bottom:9px;" required>
+                    </div>
+                    <div>
+                        <label class="field-label">GD Level ID</label>
+                        <input type="text" id="subLvlId" placeholder="GD Level ID" style="margin-bottom:0;" required>
+                    </div>
+                    <div>
+                        <label class="field-label">Rank</label>
+                        <input type="number" id="subLvlRank" placeholder="Rank (Ex: 1)" min="1" style="margin-bottom:0;" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-form-section">
+                <div class="verifier-label-row">
+                    <span class="admin-section-label" style="margin:0;">Verifier</span>
+                    <button type="button" class="verifier-help-btn" id="submitPlayersPopupBtn" onclick="toggleVerifierPopup('submit')" title="Select existing player">Players</button>
+                </div>
+                <div id="submitVerifierPopup" class="verifier-popup-list">
+                    <div class="verifier-popup-title">Existing Players</div>
+                    <div id="submitVerifierPopupItems" class="verifier-popup-items"></div>
+                </div>
+                <input type="text" id="subLvlVerifier" placeholder="Verifier name..." style="margin-bottom:0;" required>
+            </div>
+
+            <div class="admin-form-section">
+                <span class="admin-section-label">Media</span>
+                <label class="field-label">YouTube URL</label>
+                <input type="url" id="subLvlYoutube" placeholder="https://youtube.com/..." required>
+
+                <label class="field-label">Level image</label>
+                <select id="subLvlImageSourceSelect" onchange="toggleSubmitImageSourceUI(); updateLevelLivePreview('submit');" required>
+                    <option value="youtube">YouTube link</option>
+                    <option value="link">Link</option>
+                </select>
+
+                <div id="submitLevelLinkBox" class="edit-photo-box" style="display:none; margin-bottom:0;">
+                    <label class="field-label">Image link (URL)</label>
+                    <img id="subLvlLinkPreview" src="" class="edit-photo-preview" style="display:none;" alt="Link Preview">
+                    <input type="url" id="subLvlImageUrl" placeholder="https://files.catbox.moe/..." style="margin-bottom:0;" oninput="updateSubmitLinkPreview(); updateLevelLivePreview('submit');">
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="submitLevelBtn" style="width:100%;">Submit Level</button>
+
+            <div class="hosting-note-box">
+                <strong>Image Hosting Info:</strong> Direct file uploads are not available. Please upload your level images to <strong>catbox.moe</strong> or another image hosting service and paste the direct image link above.
+            </div>
+        </form>
     </div>
 </div>
 
@@ -2123,6 +2208,7 @@
     const LEVELS_DB_URL = "https://la-remake-list---levels-default-rtdb.firebaseio.com";
     const MEDIA_DB_URL = "https://remake-list---images-default-rtdb.firebaseio.com";
     const NEW_LEVEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1579222443728445513/Ggd0jdY9Q0nW57aRgm5ESwA_AT3m42-ITJhMHkjtfbcqILiBvEU9G5D3nUc15YG2cvaz";
+    const SUBMISSION_WEBHOOK_URL = "https://discord.com/api/webhooks/1581813033985122314/08GaShzCobO3IWC8x19u-euPwJISUFxvtYkPlbplZL_K28fm1EhSKDBGBiR8_NOjCr1W";
     const WEBHOOK_PING_TEXT = "@everyone";
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
@@ -2290,21 +2376,27 @@
     }
 
     function updateVerifierButtonLabel(mode) {
-        const isAdd = mode === "add";
-        const val = (document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier")?.value || "").trim();
-        const btnTextEl = document.getElementById(isAdd ? "addVerifierBtnText" : "editVerifierBtnText");
+        const inputId = mode === "edit" ? "editLvlVerifier" : "lvlVerifier";
+        const btnTextId = mode === "edit" ? "editVerifierBtnText" : "addVerifierBtnText";
+        const val = (document.getElementById(inputId)?.value || "").trim();
+        const btnTextEl = document.getElementById(btnTextId);
         if (btnTextEl) {
             btnTextEl.innerText = val ? `Verifiers: ${val}` : "Set Verifiers";
         }
     }
 
     function handleTwoPChange(mode) {
-        const isAdd = mode === "add";
-        const twoPVal = normalizeTwoPValue(document.getElementById(isAdd ? "lvlTwoPSelect" : "editLvlTwoPSelect")?.value);
-        const textInput = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
-        const modalBtn = document.getElementById(isAdd ? "addVerifierModalBtn" : "editVerifierModalBtn");
-        const playersPopupBtn = document.getElementById(isAdd ? "addPlayersPopupBtn" : "editPlayersPopupBtn");
-        const popupEl = document.getElementById(isAdd ? "addVerifierPopup" : "editVerifierPopup");
+        const twoPId = mode === "edit" ? "editLvlTwoPSelect" : "lvlTwoPSelect";
+        const textInputId = mode === "edit" ? "editLvlVerifier" : "lvlVerifier";
+        const modalBtnId = mode === "edit" ? "editVerifierModalBtn" : "addVerifierModalBtn";
+        const playersBtnId = mode === "edit" ? "editPlayersPopupBtn" : "addPlayersPopupBtn";
+        const popupId = mode === "edit" ? "editVerifierPopup" : "addVerifierPopup";
+
+        const twoPVal = normalizeTwoPValue(document.getElementById(twoPId)?.value);
+        const textInput = document.getElementById(textInputId);
+        const modalBtn = document.getElementById(modalBtnId);
+        const playersPopupBtn = document.getElementById(playersBtnId);
+        const popupEl = document.getElementById(popupId);
 
         const usesDualModal = twoPVal === "yes" || twoPVal === "maybe";
 
@@ -2335,9 +2427,11 @@
 
     function openDualVerifierModal(mode) {
         activeDualVerifierMode = mode === "edit" ? "edit" : "add";
-        const isAdd = activeDualVerifierMode === "add";
-        const twoPVal = normalizeTwoPValue(document.getElementById(isAdd ? "lvlTwoPSelect" : "editLvlTwoPSelect")?.value);
-        const currentVerifierStr = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier")?.value || "";
+        const twoPId = activeDualVerifierMode === "edit" ? "editLvlTwoPSelect" : "lvlTwoPSelect";
+        const textInputId = activeDualVerifierMode === "edit" ? "editLvlVerifier" : "lvlVerifier";
+
+        const twoPVal = normalizeTwoPValue(document.getElementById(twoPId)?.value);
+        const currentVerifierStr = document.getElementById(textInputId)?.value || "";
         const [v1, v2] = splitVerifierNames(currentVerifierStr);
 
         const isSecondRequired = twoPVal === "yes";
@@ -2362,8 +2456,11 @@
 
     function handleSaveDualVerifiers(e) {
         e.preventDefault();
-        const isAdd = activeDualVerifierMode === "add";
-        const twoPVal = normalizeTwoPValue(document.getElementById(isAdd ? "lvlTwoPSelect" : "editLvlTwoPSelect")?.value);
+        const mode = activeDualVerifierMode;
+        const twoPId = mode === "edit" ? "editLvlTwoPSelect" : "lvlTwoPSelect";
+        const textInputId = mode === "edit" ? "editLvlVerifier" : "lvlVerifier";
+
+        const twoPVal = normalizeTwoPValue(document.getElementById(twoPId)?.value);
         const v1 = document.getElementById("dualVerifier1Input").value.trim();
         const v2 = document.getElementById("dualVerifier2Input").value.trim();
 
@@ -2377,12 +2474,12 @@
         }
 
         const combined = formatVerifierDisplay(v1, v2);
-        const targetInput = document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier");
+        const targetInput = document.getElementById(textInputId);
         if (targetInput) targetInput.value = combined;
 
-        updateVerifierButtonLabel(activeDualVerifierMode);
+        updateVerifierButtonLabel(mode);
         closeModal("dualVerifierModal");
-        updateLevelLivePreview(activeDualVerifierMode);
+        updateLevelLivePreview(mode);
     }
 
     function updateWebhookDescActionButton() {
@@ -2651,6 +2748,10 @@
         if (editPopup && !e.target.closest("#editVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
             editPopup.classList.remove("open");
         }
+        const submitPopup = document.getElementById("submitVerifierPopup");
+        if (submitPopup && !e.target.closest("#submitVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
+            submitPopup.classList.remove("open");
+        }
         const victorPopup = document.getElementById("victorVerifierPopup");
         if (victorPopup && !e.target.closest("#victorVerifierPopup") && !e.target.closest(".verifier-help-btn")) {
             victorPopup.classList.remove("open");
@@ -2732,21 +2833,42 @@
 
     function updateLevelLivePreview(mode) {
         const isAdd = mode === "add";
+        const isEdit = mode === "edit";
+        const isSubmit = mode === "submit";
+
+        const rankId = isEdit ? "editLvlRank" : (isSubmit ? "subLvlRank" : "lvlRank");
+        const nameId = isEdit ? "editLvlName" : (isSubmit ? "subLvlName" : "lvlName");
+        const creatorId = isEdit ? "editLvlCreator" : (isSubmit ? "subLvlCreator" : "lvlCreator");
+        const verifierId = isEdit ? "editLvlVerifier" : (isSubmit ? "subLvlVerifier" : "lvlVerifier");
+        const modeSelectId = isEdit ? "editLvlModeSelect" : "lvlModeSelect";
+        const twoPSelectId = isEdit ? "editLvlTwoPSelect" : "lvlTwoPSelect";
+        const ytIdField = isEdit ? "editLvlYoutube" : (isSubmit ? "subLvlYoutube" : "lvlYoutube");
+        const imgSrcId = isEdit ? "editLvlImageSourceSelect" : (isSubmit ? "subLvlImageSourceSelect" : "lvlImageSourceSelect");
+        const customUrlId = isEdit ? "editLvlImageUrl" : (isSubmit ? "subLvlImageUrl" : "addLvlImageUrl");
+        const nongSelectId = isEdit ? "editLvlNongSelect" : "lvlNongSelect";
+
+        const prevRankId = isEdit ? "editPrevRank" : (isSubmit ? "submitPrevRank" : "addPrevRank");
+        const prevThumbId = isEdit ? "editPrevThumb" : (isSubmit ? "submitPrevThumb" : "addPrevThumb");
+        const prevTitleId = isEdit ? "editPrevTitle" : (isSubmit ? "submitPrevTitle" : "addPrevTitle");
+        const prevMetaId = isEdit ? "editPrevMeta" : (isSubmit ? "submitPrevMeta" : "addPrevMeta");
+        const prevPtsId = isEdit ? "editPrevPts" : (isSubmit ? "submitPrevPts" : "addPrevPts");
+        const hintId = isEdit ? "editPreviewShiftHint" : (isSubmit ? "submitPreviewShiftHint" : "addPreviewShiftHint");
+
         const totalExisting = (dbData.levels || []).length;
-        const rawRank = Number(document.getElementById(isAdd ? "lvlRank" : "editLvlRank")?.value) || 1;
-        const maxRank = isAdd ? totalExisting + 1 : Math.max(1, totalExisting);
+        const rawRank = Number(document.getElementById(rankId)?.value) || 1;
+        const maxRank = isEdit ? Math.max(1, totalExisting) : totalExisting + 1;
         const finalRank = Math.max(1, Math.min(rawRank, maxRank));
 
-        const name = (document.getElementById(isAdd ? "lvlName" : "editLvlName")?.value || "").trim() || "Level Name";
-        const creator = (document.getElementById(isAdd ? "lvlCreator" : "editLvlCreator")?.value || "").trim() || "Creator";
-        const verifier = (document.getElementById(isAdd ? "lvlVerifier" : "editLvlVerifier")?.value || "").trim() || "Verifier";
-        const modeVal = normalizeModeValue(document.getElementById(isAdd ? "lvlModeSelect" : "editLvlModeSelect")?.value);
-        const twoPVal = normalizeTwoPValue(document.getElementById(isAdd ? "lvlTwoPSelect" : "editLvlTwoPSelect")?.value);
-        const ytUrl = (document.getElementById(isAdd ? "lvlYoutube" : "editLvlYoutube")?.value || "").trim();
-        const imgSource = document.getElementById(isAdd ? "lvlImageSourceSelect" : "editLvlImageSourceSelect")?.value || "youtube";
-        const customUrl = (document.getElementById(isAdd ? "addLvlImageUrl" : "editLvlImageUrl")?.value || "").trim();
-        const customFile = isAdd ? addPendingCustomThumb : editPendingCustomThumb;
-        const usesNong = document.getElementById(isAdd ? "lvlNongSelect" : "editLvlNongSelect")?.value === "yes";
+        const name = (document.getElementById(nameId)?.value || "").trim() || "Level Name";
+        const creator = (document.getElementById(creatorId)?.value || "").trim() || "Creator";
+        const verifier = (document.getElementById(verifierId)?.value || "").trim() || "Verifier";
+        const modeVal = isSubmit ? "classic" : normalizeModeValue(document.getElementById(modeSelectId)?.value);
+        const twoPVal = isSubmit ? "no" : normalizeTwoPValue(document.getElementById(twoPSelectId)?.value);
+        const ytUrl = (document.getElementById(ytIdField)?.value || "").trim();
+        const imgSource = document.getElementById(imgSrcId)?.value || "youtube";
+        const customUrl = (document.getElementById(customUrlId)?.value || "").trim();
+        const customFile = isAdd ? addPendingCustomThumb : (isEdit ? editPendingCustomThumb : "");
+        const usesNong = isSubmit ? false : (document.getElementById(nongSelectId)?.value === "yes");
 
         let thumbSrc = DEFAULT_AVATAR;
         if (imgSource === "file" && customFile) {
@@ -2758,12 +2880,12 @@
             if (ytId) thumbSrc = `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`;
         }
 
-        const rankEl = document.getElementById(isAdd ? "addPrevRank" : "editPrevRank");
-        const thumbEl = document.getElementById(isAdd ? "addPrevThumb" : "editPrevThumb");
-        const titleEl = document.getElementById(isAdd ? "addPrevTitle" : "editPrevTitle");
-        const metaEl = document.getElementById(isAdd ? "addPrevMeta" : "editPrevMeta");
-        const ptsEl = document.getElementById(isAdd ? "addPrevPts" : "editPrevPts");
-        const hintEl = document.getElementById(isAdd ? "addPreviewShiftHint" : "editPreviewShiftHint");
+        const rankEl = document.getElementById(prevRankId);
+        const thumbEl = document.getElementById(prevThumbId);
+        const titleEl = document.getElementById(prevTitleId);
+        const metaEl = document.getElementById(prevMetaId);
+        const ptsEl = document.getElementById(prevPtsId);
+        const hintEl = document.getElementById(hintId);
 
         if (rankEl) rankEl.innerText = `#${finalRank}`;
         if (thumbEl) {
@@ -2771,13 +2893,13 @@
             thumbEl.onerror = () => { thumbEl.src = DEFAULT_AVATAR; };
         }
         if (titleEl) titleEl.innerText = name;
-        const badgesHtml = buildCardTagBadgesHtml({ mode: modeVal, twoP: twoPVal, usesNong });
+        const badgesHtml = isSubmit ? "" : buildCardTagBadgesHtml({ mode: modeVal, twoP: twoPVal, usesNong });
         if (metaEl) metaEl.innerHTML = `By <strong>${creator}</strong> • <strong>${verifier}</strong>${badgesHtml}`;
         if (ptsEl) ptsEl.innerText = `${calcLevelPoints(finalRank)} pts`;
 
         if (hintEl) {
             const sorted = insertAndNormalizeLevels(dbData.levels || []);
-            const currentId = isAdd ? null : document.getElementById("editLvlIdKey")?.value;
+            const currentId = isEdit ? document.getElementById("editLvlIdKey")?.value : null;
             const displaced = sorted.find((x) => x.id !== currentId && x.rank === finalRank);
             if (displaced) {
                 hintEl.innerText = `Shifts #${finalRank} ${displaced.name} down`;
@@ -2801,6 +2923,142 @@
         ngBox.style.display = usesNong ? "none" : "block";
         nongInput.required = usesNong;
         ngInput.required = !usesNong;
+    }
+
+    function updateSubmitLinkPreview() {
+        const url = (document.getElementById("subLvlImageUrl")?.value || "").trim();
+        const prev = document.getElementById("subLvlLinkPreview");
+        if (!prev) return;
+        if (url) {
+            prev.src = url;
+            prev.style.display = "block";
+        } else {
+            prev.src = "";
+            prev.style.display = "none";
+        }
+    }
+
+    function toggleSubmitImageSourceUI() {
+        const selectEl = document.getElementById("subLvlImageSourceSelect");
+        const linkBoxEl = document.getElementById("submitLevelLinkBox");
+        if (!selectEl || !linkBoxEl) return;
+
+        const isLink = selectEl.value === "link";
+        linkBoxEl.style.display = isLink ? "block" : "none";
+        const urlInput = document.getElementById("subLvlImageUrl");
+        if (urlInput) {
+            urlInput.required = isLink;
+            if (!isLink) urlInput.value = "";
+        }
+        updateSubmitLinkPreview();
+    }
+
+    function openSubmitLevelModal() {
+        const form = document.getElementById("submitLevelForm");
+        if (form) form.reset();
+        document.getElementById("subLvlRank").value = String((dbData.levels || []).length + 1);
+        document.getElementById("subLvlImageSourceSelect").value = "youtube";
+        document.getElementById("submitVerifierPopup")?.classList.remove("open");
+        toggleSubmitImageSourceUI();
+        renderVerifierPopupItems("submit");
+        updateLevelLivePreview("submit");
+        openModal("submitLevelModal");
+    }
+
+    async function sendLevelSubmissionWebhook(subLvl) {
+        if (!SUBMISSION_WEBHOOK_URL) {
+            throw new Error("Submission webhook URL is missing.");
+        }
+
+        const topRank = Math.max(1, Number(subLvl?.rank) || 1);
+        const embed = {
+            title: "🆕 New Level Added",
+            description: `#${topRank}`,
+            color: 0x3b82f6,
+            fields: [
+                { name: "Name", value: subLvl.name, inline: true },
+                { name: "Creator", value: subLvl.creator, inline: true },
+                { name: "ID", value: String(subLvl.levelId), inline: true },
+                { name: "Verifier", value: subLvl.verifier, inline: true },
+                { name: "YouTube", value: subLvl.youtubeUrl, inline: false }
+            ]
+        };
+
+        const img = await resolveImageAttachment(subLvl, 0);
+        if (img.url) {
+            embed.image = { url: img.url };
+        }
+
+        const payload = {
+            embeds: [embed]
+        };
+
+        let response;
+        if (img.file) {
+            const formData = new FormData();
+            formData.append("payload_json", JSON.stringify(payload));
+            formData.append("files[0]", img.file.blob, img.file.fileName);
+            response = await fetch(SUBMISSION_WEBHOOK_URL, {
+                method: "POST",
+                body: formData
+            });
+        } else {
+            response = await fetch(SUBMISSION_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error(`Submission webhook HTTP ${response.status}`);
+        }
+    }
+
+    async function handleSubmitLevel(e) {
+        e.preventDefault();
+        const name = document.getElementById("subLvlName").value.trim();
+        const creator = document.getElementById("subLvlCreator").value.trim();
+        const levelId = document.getElementById("subLvlId").value.trim();
+        const rank = Math.max(1, Number(document.getElementById("subLvlRank").value) || 1);
+        const verifier = document.getElementById("subLvlVerifier").value.trim();
+        const youtubeUrl = document.getElementById("subLvlYoutube").value.trim();
+        const imgSource = document.getElementById("subLvlImageSourceSelect").value;
+        const customThumbUrl = imgSource === "link" ? document.getElementById("subLvlImageUrl").value.trim() : "";
+
+        if (!name || !creator || !levelId || !rank || !verifier || !youtubeUrl) {
+            showToast("Please fill in all required fields.", "warning");
+            return;
+        }
+        if (imgSource === "link" && !customThumbUrl) {
+            showToast("Please enter an image link.", "warning");
+            return;
+        }
+
+        const submissionData = {
+            name,
+            creator,
+            verifier,
+            levelId,
+            rank,
+            youtubeUrl,
+            customThumb: customThumbUrl
+        };
+
+        setButtonBusy("submitLevelBtn", true, "Submitting...");
+        try {
+            await sendLevelSubmissionWebhook(submissionData);
+            e.target.reset();
+            document.getElementById("subLvlImageSourceSelect").value = "youtube";
+            toggleSubmitImageSourceUI();
+            closeModal("submitLevelModal");
+            showToast("Level submission sent.", "success");
+        } catch (err) {
+            console.error("Submission error:", err);
+            showToast(`Failed to send submission: ${err.message}`, "error", 4000);
+        } finally {
+            setButtonBusy("submitLevelBtn", false);
+        }
     }
 
     function updatePlayerLinkPreview() {
@@ -3331,13 +3589,16 @@
         } else if (mode === "edit") {
             inputEl = document.getElementById("editLvlVerifier");
             popupEl = document.getElementById("editVerifierPopup");
+        } else if (mode === "submit") {
+            inputEl = document.getElementById("subLvlVerifier");
+            popupEl = document.getElementById("submitVerifierPopup");
         } else if (mode === "victor") {
             inputEl = document.getElementById("victorNameInput");
             popupEl = document.getElementById("victorVerifierPopup");
         }
         if (inputEl) inputEl.value = name;
         if (popupEl) popupEl.classList.remove("open");
-        if (mode === "add" || mode === "edit") updateLevelLivePreview(mode);
+        if (mode === "add" || mode === "edit" || mode === "submit") updateLevelLivePreview(mode);
     }
 
     function renderVerifierPopupItems(mode) {
@@ -3346,6 +3607,8 @@
             popupItemsEl = document.getElementById("addVerifierPopupItems");
         } else if (mode === "edit") {
             popupItemsEl = document.getElementById("editVerifierPopupItems");
+        } else if (mode === "submit") {
+            popupItemsEl = document.getElementById("submitVerifierPopupItems");
         } else if (mode === "victor") {
             popupItemsEl = document.getElementById("victorVerifierPopupItems");
         }
@@ -3374,6 +3637,8 @@
             popupEl = document.getElementById("addVerifierPopup");
         } else if (mode === "edit") {
             popupEl = document.getElementById("editVerifierPopup");
+        } else if (mode === "submit") {
+            popupEl = document.getElementById("submitVerifierPopup");
         } else if (mode === "victor") {
             popupEl = document.getElementById("victorVerifierPopup");
         }
@@ -3460,6 +3725,7 @@
         updateListStats(dbData.levels || []);
         renderVerifierPopupItems("add");
         renderVerifierPopupItems("edit");
+        renderVerifierPopupItems("submit");
         renderVerifierPopupItems("victor");
         renderLists();
     }
