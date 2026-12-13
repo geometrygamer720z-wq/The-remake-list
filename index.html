@@ -2616,8 +2616,10 @@
     async function sendNewLevelWebhook(lvl, displacedNotice = "", customDescription = "") {
         if (!NEW_LEVEL_WEBHOOK_URL) return;
         const cleanDesc = String(customDescription || "").trim();
+        const topRank = Math.max(1, Number(lvl?.rank) || 1);
         const embed = {
             title: "🆕 New Level Added",
+            description: `#${topRank}`,
             color: 0x3b82f6,
             fields: [
                 { name: "Name", value: lvl.name || "Unknown", inline: true },
