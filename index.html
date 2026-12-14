@@ -2209,6 +2209,7 @@
     const MEDIA_DB_URL = "https://remake-list---images-default-rtdb.firebaseio.com";
     const NEW_LEVEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1579222443728445513/Ggd0jdY9Q0nW57aRgm5ESwA_AT3m42-ITJhMHkjtfbcqILiBvEU9G5D3nUc15YG2cvaz";
     const SUBMISSION_WEBHOOK_URL = "https://discord.com/api/webhooks/1581813033985122314/08GaShzCobO3IWC8x19u-euPwJISUFxvtYkPlbplZL_K28fm1EhSKDBGBiR8_NOjCr1W";
+    const SUBMISSION_ROLE_ID = "1581841469474611342";
     const WEBHOOK_PING_TEXT = "@everyone";
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
@@ -2971,8 +2972,11 @@
         }
 
         const topRank = Math.max(1, Number(subLvl?.rank) || 1);
+        const roleIdClean = String(SUBMISSION_ROLE_ID || "").trim();
+        const roleMention = roleIdClean ? `<@&${roleIdClean}>` : "";
+
         const embed = {
-            title: "🆕 New Level Added",
+            title: "📥 New Submitted Level",
             description: `#${topRank}`,
             color: 0x3b82f6,
             fields: [
@@ -2990,6 +2994,8 @@
         }
 
         const payload = {
+            content: roleMention,
+            allowed_mentions: roleIdClean ? { roles: [roleIdClean], parse: [] } : { parse: [] },
             embeds: [embed]
         };
 
