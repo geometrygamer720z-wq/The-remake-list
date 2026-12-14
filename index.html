@@ -951,6 +951,97 @@
             white-space: nowrap;
         }
 
+        .request-names-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .request-name-item {
+            width: 100%;
+            text-align: left;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .request-name-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-focus);
+            transform: translateY(-1px);
+        }
+
+        .request-item-chevron {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .request-decision-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .decision-approve-btn {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .decision-approve-btn:hover:not(:disabled) {
+            background: rgba(16, 185, 129, 0.28);
+            border-color: rgba(110, 231, 183, 0.75);
+            transform: translateY(-1px);
+        }
+
+        .decision-reject-btn {
+            background: rgba(244, 63, 94, 0.16);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #fda4af;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .decision-reject-btn:hover:not(:disabled) {
+            background: rgba(244, 63, 94, 0.28);
+            border-color: rgba(253, 164, 175, 0.75);
+            transform: translateY(-1px);
+        }
+
+        .decision-approve-btn:disabled,
+        .decision-reject-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
         @media (max-width: 520px) {
             .live-preview-card { grid-template-columns: 34px 72px 1fr; }
             .live-preview-thumb { width: 72px; height: 42px; }
@@ -1263,6 +1354,9 @@
             padding: 16px;
         }
 
+        #levelRequestsListModal { z-index: 1120; }
+        #requestSingleCardModal { z-index: 1160; background: rgba(3, 5, 10, 0.82); }
+        #rejectReasonModal { z-index: 1380; background: rgba(3, 5, 10, 0.85); }
         #tagInfoModal { z-index: 1260; background: rgba(3, 5, 10, 0.84); }
         #dualVerifierModal { z-index: 1220; background: rgba(3, 5, 10, 0.84); }
         #addVictorModal { z-index: 1150; }
@@ -1622,6 +1716,7 @@
                     <div class="more-dropdown" id="moreDropdown">
                         <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); window.scrollTo({ top: 0, behavior: 'smooth' });">Scroll to Top</button>
                         <button type="button" class="more-dropdown-item" onclick="closeMoreMenu(); openSubmitLevelModal();">Submit Level</button>
+                        <button type="button" class="more-dropdown-item admin-only-item" id="levelRequestMenuBtn" style="display:none;" onclick="closeMoreMenu(); openLevelRequestsModal();">Level Request</button>
                         <button type="button" class="more-dropdown-item admin-only-item" id="viewAsUserMenuBtn" style="display:none;" onclick="closeMoreMenu(); toggleUserPreview(true);">View page as user</button>
                         <button type="button" class="more-dropdown-item admin-only-item" id="exitUserPreviewMenuBtn" style="display:none;" onclick="closeMoreMenu(); toggleUserPreview(false);">Exit user preview (Admin)</button>
                     </div>
@@ -1631,6 +1726,47 @@
 
         <div id="listViewContainer"><div id="demonList" class="lista-vertical"></div></div>
         <div id="playersViewContainer" style="display:none;"><div id="playersList"></div></div>
+    </div>
+</div>
+
+<!-- Admin Level Requests List Modal (Names Only) -->
+<div id="levelRequestsListModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('levelRequestsListModal')">&times;</span>
+        <h3 class="modal-heading">Level Request</h3>
+        <div id="levelRequestsNamesContainer" class="request-names-list"></div>
+    </div>
+</div>
+
+<!-- Single Requested Level Card Modal (No Full List Preview, Clickable Detail + Approve/Reject) -->
+<div id="requestSingleCardModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('requestSingleCardModal')">&times;</span>
+        <h3 class="modal-heading" id="requestSingleCardTitle">Requested Level</h3>
+        <div id="requestSingleCardHost"></div>
+        <div class="request-decision-actions">
+            <button type="button" class="decision-approve-btn" id="approveRequestBtn" onclick="handleApproveRequestedLevel()">✅</button>
+            <button type="button" class="decision-reject-btn" id="rejectRequestBtn" onclick="handleRejectRequestedLevel()">❌</button>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Reason ("Why?") Modal -->
+<div id="rejectReasonModal" class="modal">
+    <div class="modal-content webhook-desc-modal-content">
+        <span class="close-btn" id="rejectReasonCloseBtn">&times;</span>
+        <h3 class="modal-heading">Why?</h3>
+        <form onsubmit="handleConfirmRejectReason(event)">
+            <div class="admin-form-section">
+                <span class="admin-section-label">Rejection Reason</span>
+                <label class="field-label" for="rejectReasonInput">Why?</label>
+                <textarea id="rejectReasonInput" placeholder="Write the reason..." required></textarea>
+            </div>
+            <div class="confirm-actions">
+                <button type="button" class="btn-secondary" id="rejectReasonCancelBtn">Cancel</button>
+                <button type="submit" class="btn btn-danger" id="rejectReasonSubmitBtn">Send</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -2207,15 +2343,23 @@
 <script>
     const LEVELS_DB_URL = "https://la-remake-list---levels-default-rtdb.firebaseio.com";
     const MEDIA_DB_URL = "https://remake-list---images-default-rtdb.firebaseio.com";
+    const SUBMIT_DB_URL = "https://remake-list-level-submit-default-rtdb.firebaseio.com";
     const NEW_LEVEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1579222443728445513/Ggd0jdY9Q0nW57aRgm5ESwA_AT3m42-ITJhMHkjtfbcqILiBvEU9G5D3nUc15YG2cvaz";
     const SUBMISSION_WEBHOOK_URL = "https://discord.com/api/webhooks/1581813033985122314/08GaShzCobO3IWC8x19u-euPwJISUFxvtYkPlbplZL_K28fm1EhSKDBGBiR8_NOjCr1W";
+    const ACCEPTED_WEBHOOK_URL = "https://discord.com/api/webhooks/1581909049375723560/FNGon45LpvxvuM4NI8bxjIPuqiRUX2UVWag3s_U9Jg-t3Sk9n_Q8K0Q8BlrONG06Qz4T";
+    const REJECTED_WEBHOOK_URL = "https://discord.com/api/webhooks/1581909925209186417/0_1b9ZYPLoHGBGrh9LmBqz0VY6aP2GbRZr3iavHtIKJY4l1kEjDZHPar0AAP5Lvc1EWJ";
     const SUBMISSION_ROLE_ID = "1581841469474611342";
+    const ACCEPTED_ROLE_ID = "1579983554534834321";
     const WEBHOOK_PING_TEXT = "@everyone";
     const ADMIN_PASSWORD = "admin";
     const MAX_IMAGE_BYTES = 30 * 1024;
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#111827"/><circle cx="60" cy="46" r="22" fill="#64748b"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#64748b"/></svg>`);
 
     let dbData = { levels: [], discordUrl: "", tiktokUrl: "", playerPhotos: {} };
+    let levelRequests = [];
+    let selectedRequestObj = null;
+    let activeRejectReasonResolver = null;
+    let isProcessingRequestDecision = false;
     let currentTab = "list";
     let isHorizontalView = false;
     let isUserPreview = false;
@@ -2522,6 +2666,48 @@
         });
     }
 
+    function askRejectReason() {
+        return new Promise((resolve) => {
+            const modal = document.getElementById("rejectReasonModal");
+            const input = document.getElementById("rejectReasonInput");
+            const cancelBtn = document.getElementById("rejectReasonCancelBtn");
+            const closeBtn = document.getElementById("rejectReasonCloseBtn");
+
+            if (activeRejectReasonResolver) {
+                activeRejectReasonResolver(null);
+                activeRejectReasonResolver = null;
+            }
+
+            input.value = "";
+
+            const finish = (reasonVal) => {
+                modal.style.display = "none";
+                cancelBtn.onclick = null;
+                closeBtn.onclick = null;
+                activeRejectReasonResolver = null;
+                resolve(reasonVal);
+            };
+
+            activeRejectReasonResolver = finish;
+            cancelBtn.onclick = () => finish(null);
+            closeBtn.onclick = () => finish(null);
+            modal.style.display = "flex";
+            setTimeout(() => input.focus(), 40);
+        });
+    }
+
+    function handleConfirmRejectReason(e) {
+        e.preventDefault();
+        const reason = (document.getElementById("rejectReasonInput")?.value || "").trim();
+        if (!reason) {
+            showToast("Please write a reason.", "warning");
+            return;
+        }
+        if (activeRejectReasonResolver) {
+            activeRejectReasonResolver(reason);
+        }
+    }
+
     function askConfirm(message, title = "Confirm Action", confirmLabel = "Confirm", danger = false) {
         return new Promise((resolve) => {
             const modal = document.getElementById("customConfirmModal");
@@ -2761,6 +2947,21 @@
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+            const rejectReasonEl = document.getElementById("rejectReasonModal");
+            if (rejectReasonEl && rejectReasonEl.style.display === "flex" && activeRejectReasonResolver) {
+                activeRejectReasonResolver(null);
+                return;
+            }
+            const reqSingleEl = document.getElementById("requestSingleCardModal");
+            if (reqSingleEl && reqSingleEl.style.display === "flex") {
+                closeModal("requestSingleCardModal");
+                return;
+            }
+            const reqListEl = document.getElementById("levelRequestsListModal");
+            if (reqListEl && reqListEl.style.display === "flex") {
+                closeModal("levelRequestsListModal");
+                return;
+            }
             const tagInfoEl = document.getElementById("tagInfoModal");
             if (tagInfoEl && tagInfoEl.style.display === "flex") {
                 closeModal("tagInfoModal");
@@ -2966,6 +3167,347 @@
         openModal("submitLevelModal");
     }
 
+    function sanitizeRequestEntry(key, raw) {
+        if (!raw || typeof raw !== "object") return null;
+        return {
+            requestKey: String(key || raw.requestKey || ("req_" + Date.now())),
+            id: String(raw.id || key || ("req_" + Date.now())),
+            name: String(raw.name || "Untitled Level").trim(),
+            creator: String(raw.creator || "Unknown").trim(),
+            verifier: String(raw.verifier || "Unknown").trim(),
+            levelId: String(raw.levelId || "N/A").trim(),
+            rank: Math.max(1, Number(raw.rank) || 1),
+            mode: "classic",
+            twoP: "no",
+            youtubeUrl: String(raw.youtubeUrl || "").trim(),
+            customThumb: String(raw.customThumb || "").trim(),
+            usesNong: false,
+            nongUrl: "",
+            newgroundsUrl: "",
+            victors: [],
+            submittedAt: Number(raw.submittedAt) || Date.now()
+        };
+    }
+
+    async function fetchLevelRequests() {
+        if (!SUBMIT_DB_URL) return [];
+        try {
+            const res = await fetch(`${SUBMIT_DB_URL}/requests.json`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            if (!json || typeof json !== "object") {
+                levelRequests = [];
+                return [];
+            }
+            const parsed = Object.entries(json)
+                .map(([k, v]) => sanitizeRequestEntry(k, v))
+                .filter(Boolean)
+                .sort((a, b) => b.submittedAt - a.submittedAt);
+            levelRequests = parsed;
+            return parsed;
+        } catch (err) {
+            console.error("Error fetching level requests:", err);
+            showToast("Could not load level requests.", "error");
+            return levelRequests;
+        }
+    }
+
+    async function saveLevelRequestToFirebase(reqObj) {
+        if (!SUBMIT_DB_URL) return false;
+        const key = reqObj.requestKey || ("req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7));
+        const payload = {
+            id: reqObj.id || key,
+            name: reqObj.name,
+            creator: reqObj.creator,
+            verifier: reqObj.verifier,
+            levelId: reqObj.levelId,
+            rank: Number(reqObj.rank) || 1,
+            youtubeUrl: reqObj.youtubeUrl,
+            customThumb: reqObj.customThumb || "",
+            submittedAt: Number(reqObj.submittedAt) || Date.now()
+        };
+        const res = await fetch(`${SUBMIT_DB_URL}/requests/${encodeURIComponent(key)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Submit DB HTTP ${res.status}`);
+        reqObj.requestKey = key;
+        return true;
+    }
+
+    async function deleteLevelRequestFromFirebase(requestKey) {
+        if (!SUBMIT_DB_URL || !requestKey) return false;
+        const res = await fetch(`${SUBMIT_DB_URL}/requests/${encodeURIComponent(requestKey)}.json`, {
+            method: "DELETE"
+        });
+        if (!res.ok) throw new Error(`Delete request HTTP ${res.status}`);
+        levelRequests = levelRequests.filter((x) => x.requestKey !== requestKey);
+        return true;
+    }
+
+    function renderLevelRequestsListModal() {
+        const container = document.getElementById("levelRequestsNamesContainer");
+        if (!container) return;
+        container.innerHTML = "";
+
+        if (!levelRequests.length) {
+            container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin:12px 0;">No pending level requests.</p>`;
+            return;
+        }
+
+        levelRequests.forEach((req) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "request-name-item";
+            btn.innerHTML = `<span>${req.name}</span><span class="request-item-chevron">›</span>`;
+            btn.onclick = () => openSingleRequestedLevelModal(req.requestKey);
+            container.appendChild(btn);
+        });
+    }
+
+    async function openLevelRequestsModal() {
+        if (!isEffectiveAdmin()) return;
+        const container = document.getElementById("levelRequestsNamesContainer");
+        if (container) {
+            container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin:12px 0;">Loading requests...</p>`;
+        }
+        openModal("levelRequestsListModal");
+        await fetchLevelRequests();
+        renderLevelRequestsListModal();
+    }
+
+    function openSingleRequestedLevelModal(requestKey) {
+        if (!isEffectiveAdmin()) return;
+        const req = levelRequests.find((x) => x.requestKey === requestKey);
+        if (!req) {
+            showToast("Request not found.", "warning");
+            return;
+        }
+
+        selectedRequestObj = req;
+        document.getElementById("requestSingleCardTitle").innerText = req.name;
+
+        const host = document.getElementById("requestSingleCardHost");
+        host.innerHTML = "";
+
+        const thumb = getLevelThumbnail(req);
+        const pts = calcLevelPoints(req.rank);
+        const topClass = req.rank === 1 ? "top-1" : (req.rank === 2 ? "top-2" : (req.rank === 3 ? "top-3" : ""));
+
+        const card = document.createElement("div");
+        card.className = `level-card ${topClass}`.trim();
+        card.style.setProperty("--card-bg-img", thumb ? `url("${thumb}")` : "none");
+        card.title = "Click to view level details";
+        card.onclick = () => openLevelDetail(req, thumb);
+        card.innerHTML = `
+            <div class="level-rank-badge">#${req.rank}</div>
+            ${thumb ? `<img src="${thumb}" class="thumbnail" loading="lazy">` : ""}
+            <div class="level-info">
+                <h3 class="level-title">${req.name}</h3>
+                <p class="level-creator">By <strong>${req.creator}</strong> • Verified by <strong>${req.verifier}</strong></p>
+            </div>
+            <div class="level-side-group">
+                <div class="level-points">${pts} pts</div>
+            </div>
+        `;
+        host.appendChild(card);
+
+        setDecisionButtonsBusy(false);
+        openModal("requestSingleCardModal");
+    }
+
+    function setDecisionButtonsBusy(busy) {
+        const approveBtn = document.getElementById("approveRequestBtn");
+        const rejectBtn = document.getElementById("rejectRequestBtn");
+        if (approveBtn) approveBtn.disabled = busy;
+        if (rejectBtn) rejectBtn.disabled = busy;
+    }
+
+    async function sendAcceptedSubmissionWebhook(reqLvl) {
+        if (!ACCEPTED_WEBHOOK_URL) {
+            throw new Error("Accepted webhook URL is missing.");
+        }
+
+        const topRank = Math.max(1, Number(reqLvl?.rank) || 1);
+        const roleIdClean = String(ACCEPTED_ROLE_ID || "").trim();
+        const roleMention = roleIdClean ? `<@&${roleIdClean}>` : "";
+
+        const embed = {
+            title: "✅ Level Accepted",
+            description: `#${topRank}`,
+            color: 0x10b981,
+            fields: [
+                { name: "Name", value: reqLvl.name || "Unknown", inline: true },
+                { name: "Creator", value: reqLvl.creator || "Unknown", inline: true },
+                { name: "ID", value: String(reqLvl.levelId || "N/A"), inline: true },
+                { name: "Verifier", value: reqLvl.verifier || "Unknown", inline: true },
+                { name: "YouTube", value: reqLvl.youtubeUrl || "N/A", inline: false }
+            ],
+            footer: {
+                text: "Will be added to the list soon"
+            }
+        };
+
+        const img = await resolveImageAttachment(reqLvl, 0);
+        if (img.url) {
+            embed.image = { url: img.url };
+        }
+
+        const payload = {
+            content: roleMention,
+            allowed_mentions: roleIdClean ? { roles: [roleIdClean], parse: [] } : { parse: [], roles: [] },
+            embeds: [embed]
+        };
+
+        let response;
+        if (img.file) {
+            const formData = new FormData();
+            formData.append("payload_json", JSON.stringify(payload));
+            formData.append("files[0]", img.file.blob, img.file.fileName);
+            response = await fetch(ACCEPTED_WEBHOOK_URL, {
+                method: "POST",
+                body: formData
+            });
+        } else {
+            response = await fetch(ACCEPTED_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error(`Accepted webhook HTTP ${response.status}`);
+        }
+    }
+
+    async function sendRejectedSubmissionWebhook(reqLvl, rejectedReason) {
+        if (!REJECTED_WEBHOOK_URL) {
+            throw new Error("Rejected webhook URL is missing.");
+        }
+
+        const topRank = Math.max(1, Number(reqLvl?.rank) || 1);
+        const cleanReason = String(rejectedReason || "").trim();
+        const fields = [
+            { name: "Name", value: reqLvl.name || "Unknown", inline: true },
+            { name: "Creator", value: reqLvl.creator || "Unknown", inline: true },
+            { name: "ID", value: String(reqLvl.levelId || "N/A"), inline: true },
+            { name: "Verifier", value: reqLvl.verifier || "Unknown", inline: true },
+            { name: "YouTube", value: reqLvl.youtubeUrl || "N/A", inline: false }
+        ];
+
+        if (cleanReason) {
+            fields.push({
+                name: `Rejected because: ${cleanReason}`,
+                value: "\u200b",
+                inline: false
+            });
+        }
+
+        const embed = {
+            title: "❌ Level Rejected😞",
+            description: `#${topRank}`,
+            color: 0xf43f5e,
+            fields
+        };
+
+        const img = await resolveImageAttachment(reqLvl, 0);
+        if (img.url) {
+            embed.image = { url: img.url };
+        }
+
+        const payload = {
+            content: "",
+            allowed_mentions: { parse: [], roles: [] },
+            embeds: [embed]
+        };
+
+        let response;
+        if (img.file) {
+            const formData = new FormData();
+            formData.append("payload_json", JSON.stringify(payload));
+            formData.append("files[0]", img.file.blob, img.file.fileName);
+            response = await fetch(REJECTED_WEBHOOK_URL, {
+                method: "POST",
+                body: formData
+            });
+        } else {
+            response = await fetch(REJECTED_WEBHOOK_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        if (!response.ok) {
+            throw new Error(`Rejected webhook HTTP ${response.status}`);
+        }
+    }
+
+    async function handleApproveRequestedLevel() {
+        if (!isEffectiveAdmin() || !selectedRequestObj || isProcessingRequestDecision) return;
+        const req = selectedRequestObj;
+
+        const confirmed = await askConfirm(
+            `Approve "${req.name}" and send the accepted notification?`,
+            "Confirm Approval",
+            "Yes, Accept",
+            false
+        );
+        if (!confirmed) return;
+
+        isProcessingRequestDecision = true;
+        setDecisionButtonsBusy(true);
+        try {
+            await sendAcceptedSubmissionWebhook(req);
+            await deleteLevelRequestFromFirebase(req.requestKey);
+            closeModal("requestSingleCardModal");
+            selectedRequestObj = null;
+            renderLevelRequestsListModal();
+            showToast(`"${req.name}" accepted.`, "success");
+        } catch (err) {
+            console.error("Approve request error:", err);
+            showToast(`Could not process approval: ${err.message}`, "error", 4000);
+        } finally {
+            isProcessingRequestDecision = false;
+            setDecisionButtonsBusy(false);
+        }
+    }
+
+    async function handleRejectRequestedLevel() {
+        if (!isEffectiveAdmin() || !selectedRequestObj || isProcessingRequestDecision) return;
+        const req = selectedRequestObj;
+
+        const confirmed = await askConfirm(
+            `Reject "${req.name}"?`,
+            "Confirm Rejection",
+            "Yes, Reject",
+            true
+        );
+        if (!confirmed) return;
+
+        const reason = await askRejectReason();
+        if (!reason) return;
+
+        isProcessingRequestDecision = true;
+        setDecisionButtonsBusy(true);
+        try {
+            await sendRejectedSubmissionWebhook(req, reason);
+            await deleteLevelRequestFromFirebase(req.requestKey);
+            closeModal("requestSingleCardModal");
+            selectedRequestObj = null;
+            renderLevelRequestsListModal();
+            showToast(`"${req.name}" rejected.`, "warning");
+        } catch (err) {
+            console.error("Reject request error:", err);
+            showToast(`Could not process rejection: ${err.message}`, "error", 4000);
+        } finally {
+            isProcessingRequestDecision = false;
+            setDecisionButtonsBusy(false);
+        }
+    }
+
     async function sendLevelSubmissionWebhook(subLvl) {
         if (!SUBMISSION_WEBHOOK_URL) {
             throw new Error("Submission webhook URL is missing.");
@@ -3042,18 +3584,23 @@
         }
 
         const submissionData = {
+            requestKey: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            id: "req_" + Date.now(),
             name,
             creator,
             verifier,
             levelId,
             rank,
             youtubeUrl,
-            customThumb: customThumbUrl
+            customThumb: customThumbUrl,
+            submittedAt: Date.now()
         };
 
         setButtonBusy("submitLevelBtn", true, "Submitting...");
         try {
+            await saveLevelRequestToFirebase(submissionData);
             await sendLevelSubmissionWebhook(submissionData);
+            levelRequests.unshift(submissionData);
             e.target.reset();
             document.getElementById("subLvlImageSourceSelect").value = "youtube";
             toggleSubmitImageSourceUI();
@@ -3174,6 +3721,7 @@
             isUserPreview = false;
             closeModal("adminAuthModal");
             refreshUI();
+            fetchLevelRequests();
             showToast("Admin mode enabled.", "success");
         } else {
             localStorage.setItem("gd_is_admin", "false");
@@ -3725,6 +4273,7 @@
         document.getElementById("toggleViewBtn").innerText = isHorizontalView ? "View: Horizontal" : "View: Vertical";
         document.getElementById("adminActionBar").style.display = showAdmin ? "flex" : "none";
         document.getElementById("userPreviewBanner").style.display = (realAdmin && isUserPreview) ? "flex" : "none";
+        document.getElementById("levelRequestMenuBtn").style.display = showAdmin ? "block" : "none";
         document.getElementById("viewAsUserMenuBtn").style.display = (realAdmin && !isUserPreview) ? "block" : "none";
         document.getElementById("exitUserPreviewMenuBtn").style.display = (realAdmin && isUserPreview) ? "block" : "none";
 
@@ -4467,7 +5016,11 @@
         document.body.removeChild(ta);
     }
 
-    fetchCloudData();
+    fetchCloudData().then(() => {
+        if (isRealAdmin()) {
+            fetchLevelRequests();
+        }
+    });
 </script>
 
 </body>
