@@ -782,15 +782,12 @@
 <script>
     const LEVELS_DB_URL = "https://la-remake-list---levels-default-rtdb.firebaseio.com";
     const MEDIA_DB_URL = "https://remake-list---images-default-rtdb.firebaseio.com";
-    const SUBMIT_DB_URL = "https://remake-list-level-submit-default-rtdb.firebaseio.com";
-    const SECRETS_DB_URL = "https://la-remake-list-secrets-default-rtdb.firebaseio.com";
+    const SUBMIT_DB_URL = "https://la-remake-list-level-submit-default-rtdb.firebaseio.com";
 
     const SECRETS_AUTH_API_KEY = "AIzaSyAxz8FK9aOnXP1pxwuhP1ujrjhlfV-etZw";
     const ADMIN_UID = "YDCyiTzptZVfJaZlyAeFN7JcvlD3";
 
-    const SUBMISSION_WEBHOOK_URL = "https://discord.com/api/webhooks/1581813033985122314/08GaShzCobO3IWC8x19u-euPwJISUFxvtYkPlbplZL_K28fm1EhSKDBGBiR8_NOjCr1W";
-    const NEW_LEVEL_WEBHOOK_URL = "https://discord.com/api/webhooks/1579222443728445513/Ggd0jdY9Q0nW57aRgm5ESwA_AT3m42-ITJhMHkjtfbcqILiBvEU9G5D3nUc15YG2cvaz";
-    const REJECTED_WEBHOOK_URL = "https://discord.com/api/webhooks/1581909925209186417/0_1b9ZYPLoHGBGrh9LmBqz0VY6aP2GbRZr3iavHtIKJY4l1kEjDZHPar0AAP5Lvc1EWJ";
+    const WEBHOOK_PROXY_URL = "https://remakelist.geometrygamer720z.workers.dev/";
 
     const SUBMISSION_ROLE_ID = "1581841469474611342";
     const ACCEPTED_ROLE_ID = "1579983554534834321";
@@ -799,12 +796,6 @@
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" fill="#111827"/><circle cx="60" cy="46" r="22" fill="#64748b"/><ellipse cx="60" cy="96" rx="34" ry="22" fill="#64748b"/></svg>`);
 
     let adminSession = null;
-    let secretWebhooks = {
-        newLevel: NEW_LEVEL_WEBHOOK_URL,
-        submission: SUBMISSION_WEBHOOK_URL,
-        accepted: REJECTED_WEBHOOK_URL,
-        rejected: REJECTED_WEBHOOK_URL
-    };
 
     function loadSavedAdminSession() {
         try {
@@ -862,24 +853,6 @@
             email: data.email,
             expiresAt: Date.now() + (Number(data.expiresIn) || 3600) * 1000
         });
-    }
-
-    async function fetchSecretWebhooks() {
-        const token = await refreshAdminIdTokenIfNeeded();
-        if (!token || !SECRETS_DB_URL) return;
-        try {
-            const res = await fetch(`${SECRETS_DB_URL}/webhooks.json?auth=${encodeURIComponent(token)}`);
-            if (!res.ok) return;
-            const data = await res.json();
-            if (data && typeof data === "object") {
-                secretWebhooks = {
-                    newLevel: sanitizeUrl(data.newLevel || "", false) || NEW_LEVEL_WEBHOOK_URL,
-                    submission: sanitizeUrl(data.submission || "", false) || SUBMISSION_WEBHOOK_URL,
-                    accepted: sanitizeUrl(data.accepted || "", false) || REJECTED_WEBHOOK_URL,
-                    rejected: sanitizeUrl(data.rejected || "", false) || REJECTED_WEBHOOK_URL
-                };
-            }
-        } catch (_) {}
     }
 
     function escapeHtml(val) {
@@ -1296,12 +1269,6 @@
 
     function handleAdminLogout() {
         saveAdminSession(null);
-        secretWebhooks = {
-            newLevel: NEW_LEVEL_WEBHOOK_URL,
-            submission: SUBMISSION_WEBHOOK_URL,
-            accepted: REJECTED_WEBHOOK_URL,
-            rejected: REJECTED_WEBHOOK_URL
-        };
         isUserPreview = false;
         refreshUI();
         showToast("Admin session closed.", "info");
@@ -1531,73 +1498,37 @@
         document.getElementById("rejectRequestBtn").disabled = busy;
     }
 
-    function dataUrlToBlob(dataUrl) {
-        if (!dataUrl || !dataUrl.startsWith("data:")) return null;
-        const parts = dataUrl.split(",");
-        if (parts.length < 2) return null;
-        const mime = (parts[0].match(/data:([^;]+);base64/) || [])[1] || "image/png";
-        const binary = atob(parts[1]);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        return new Blob([bytes], { type: mime });
-    }
-
-    function mimeToExtension(mime) {
-        if (!mime) return "png";
-        if (mime.includes("jpeg") || mime.includes("jpg")) return "jpg";
-        if (mime.includes("webp")) return "webp";
-        if (mime.includes("gif")) return "gif";
-        return "png";
-    }
-
-    async function fetchUrlAsBlob(url) {
-        try {
-            const res = await fetch(url, { mode: "cors" });
-            if (!res.ok) return null;
-            const blob = await res.blob();
-            return blob && blob.size > 0 ? blob : null;
-        } catch (_) { return null; }
-    }
-
-    async function resolveImageAttachment(lvl, slotIndex) {
+    function getPublicImageUrl(lvl) {
         const rawThumb = getLevelThumbnail(lvl);
-        if (!rawThumb) return { url: "", file: null };
-        if (rawThumb.startsWith("data:")) {
-            const blob = dataUrlToBlob(rawThumb);
-            if (!blob) return { url: "", file: null };
-            const fileName = `level_${slotIndex}.${mimeToExtension(blob.type)}`;
-            return { url: `attachment://${fileName}`, file: { blob, fileName } };
-        }
-        if (/^https?:\/\//i.test(rawThumb)) {
-            const blob = await fetchUrlAsBlob(rawThumb);
-            if (blob) {
-                const fileName = `level_${slotIndex}.${mimeToExtension(blob.type)}`;
-                return { url: `attachment://${fileName}`, file: { blob, fileName } };
-            }
-            return { url: rawThumb, file: null };
-        }
-        return { url: "", file: null };
+        if (!rawThumb || rawThumb.startsWith("data:")) return "";
+        return sanitizeUrl(rawThumb, false);
     }
 
-    async function postDiscordWebhook(webhookUrl, payload, files = []) {
-        if (!webhookUrl) return;
-        const res = files.length > 0
-            ? await (() => {
-                const fd = new FormData();
-                fd.append("payload_json", JSON.stringify(payload));
-                files.forEach((f, i) => fd.append(`files[${i}]`, f.blob, f.fileName));
-                return fetch(webhookUrl, { method: "POST", body: fd });
-            })()
-            : await fetch(webhookUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        if (!res.ok) throw new Error(`Discord webhook HTTP ${res.status}`);
+    async function postWorkerWebhook(type, payload, requiresAdmin = false) {
+        if (!WEBHOOK_PROXY_URL) return;
+        const headers = { "Content-Type": "application/json" };
+        if (requiresAdmin) {
+            const token = await refreshAdminIdTokenIfNeeded();
+            if (!token) throw new Error("Admin session token missing");
+            headers.Authorization = `Bearer ${token}`;
+        }
+        const res = await fetch(WEBHOOK_PROXY_URL, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ type, payload })
+        });
+        if (!res.ok) {
+            const errJson = await res.json().catch(() => null);
+            throw new Error(errJson?.error || `Worker HTTP ${res.status}`);
+        }
     }
 
     async function sendAcceptedSubmissionWebhook(reqLvl) {
-        const targetUrl = secretWebhooks.accepted || REJECTED_WEBHOOK_URL;
-        if (!targetUrl) return;
         const roleId = String(ACCEPTED_ROLE_ID || "").trim();
         const embed = {
-            title: "✅ Level Accepted", description: `#${Math.max(1, Number(reqLvl?.rank) || 1)}`, color: 0x10b981,
+            title: "✅ Level Accepted",
+            description: `#${Math.max(1, Number(reqLvl?.rank) || 1)}`,
+            color: 0x10b981,
             fields: [
                 { name: "Name", value: reqLvl.name || "Unknown", inline: true },
                 { name: "Creator", value: reqLvl.creator || "Unknown", inline: true },
@@ -1607,18 +1538,16 @@
             ],
             footer: { text: "Will be added to the list soon" }
         };
-        const img = await resolveImageAttachment(reqLvl, 0);
-        if (img.url) embed.image = { url: img.url };
-        await postDiscordWebhook(targetUrl, {
+        const imgUrl = getPublicImageUrl(reqLvl);
+        if (imgUrl) embed.image = { url: imgUrl };
+        await postWorkerWebhook("accepted", {
             content: roleId ? `<@&${roleId}>` : "",
             allowed_mentions: roleId ? { roles: [roleId], parse: [] } : { parse: [], roles: [] },
             embeds: [embed]
-        }, img.file ? [img.file] : []);
+        }, true);
     }
 
     async function sendRejectedSubmissionWebhook(reqLvl, rejectedReason) {
-        const targetUrl = REJECTED_WEBHOOK_URL || secretWebhooks.rejected;
-        if (!targetUrl) return;
         const fields = [
             { name: "Name", value: reqLvl.name || "Unknown", inline: true },
             { name: "Creator", value: reqLvl.creator || "Unknown", inline: true },
@@ -1628,9 +1557,13 @@
         ];
         if (rejectedReason) fields.push({ name: `Rejected because: ${rejectedReason}`, value: "\u200b", inline: false });
         const embed = { title: "❌ Level Rejected😞", description: `#${Math.max(1, Number(reqLvl?.rank) || 1)}`, color: 0xf43f5e, fields };
-        const img = await resolveImageAttachment(reqLvl, 0);
-        if (img.url) embed.image = { url: img.url };
-        await postDiscordWebhook(targetUrl, { content: "", allowed_mentions: { parse: [], roles: [] }, embeds: [embed] }, img.file ? [img.file] : []);
+        const imgUrl = getPublicImageUrl(reqLvl);
+        if (imgUrl) embed.image = { url: imgUrl };
+        await postWorkerWebhook("rejected", {
+            content: "",
+            allowed_mentions: { parse: [], roles: [] },
+            embeds: [embed]
+        }, true);
     }
 
     async function handleApproveRequestedLevel() {
@@ -1639,7 +1572,6 @@
         if (!await askConfirm(`Approve "${req.name}" and send the accepted notification?`, "Confirm Approval", "Yes, Accept", false)) return;
         isProcessingRequestDecision = true; setDecisionButtonsBusy(true);
         try {
-            await fetchSecretWebhooks();
             await sendAcceptedSubmissionWebhook(req);
             await deleteLevelRequestFromFirebase(req.requestKey);
             closeModal("requestSingleCardModal");
@@ -1659,7 +1591,6 @@
         if (!reason) return;
         isProcessingRequestDecision = true; setDecisionButtonsBusy(true);
         try {
-            await fetchSecretWebhooks();
             await sendRejectedSubmissionWebhook(req, reason);
             await deleteLevelRequestFromFirebase(req.requestKey);
             closeModal("requestSingleCardModal");
@@ -1672,8 +1603,6 @@
     }
 
     async function sendLevelSubmissionWebhook(subLvl) {
-        const targetUrl = SUBMISSION_WEBHOOK_URL || secretWebhooks.submission;
-        if (!targetUrl) return;
         const roleId = String(SUBMISSION_ROLE_ID || "").trim();
         const embed = {
             title: "📥 New Submitted Level", description: `#${Math.max(1, Number(subLvl?.rank) || 1)}`, color: 0x3b82f6,
@@ -1685,13 +1614,13 @@
                 { name: "YouTube", value: subLvl.youtubeUrl, inline: false }
             ]
         };
-        const img = await resolveImageAttachment(subLvl, 0);
-        if (img.url) embed.image = { url: img.url };
-        await postDiscordWebhook(targetUrl, {
+        const imgUrl = getPublicImageUrl(subLvl);
+        if (imgUrl) embed.image = { url: imgUrl };
+        await postWorkerWebhook("submission", {
             content: roleId ? `<@&${roleId}>` : "",
             allowed_mentions: roleId ? { roles: [roleId], parse: [] } : { parse: [], roles: [] },
             embeds: [embed]
-        }, img.file ? [img.file] : []);
+        }, false);
     }
 
     async function handleSubmitLevel(e) {
@@ -1784,7 +1713,6 @@
             isUserPreview = false;
             document.getElementById("adminPassInput").value = "";
             closeModal("adminAuthModal");
-            await fetchSecretWebhooks();
             refreshUI();
             fetchLevelRequests();
             showToast("Admin mode enabled via Firebase Auth.", "success");
@@ -1815,28 +1743,26 @@
     }
 
     async function sendNewLevelWebhook(lvl, displacedNotice = "", customDescription = "") {
-        const targetUrl = NEW_LEVEL_WEBHOOK_URL || secretWebhooks.newLevel;
-        if (!targetUrl) return;
-        const embed = {
-            title: "🆕 New Level Added", description: `#${Math.max(1, Number(lvl?.rank) || 1)}`, color: 0x3b82f6,
-            fields: [
-                { name: "Name", value: lvl.name || "Unknown", inline: true },
-                { name: "Creator", value: lvl.creator || "Unknown", inline: true },
-                { name: "ID", value: String(lvl.levelId || "N/A"), inline: true }
-            ]
-        };
+        const fields = [
+            { name: "Name", value: lvl.name || "Unknown", inline: true },
+            { name: "Creator", value: lvl.creator || "Unknown", inline: true },
+            { name: "ID", value: String(lvl.levelId || "N/A"), inline: true }
+        ];
         const tags = getLevelTagsList(lvl);
-        if (tags.length) embed.fields.push({ name: "Tags", value: tags.map((t) => `\`${t}\``).join(" • "), inline: false });
-        if (customDescription.trim()) embed.fields.push({ name: "Description", value: customDescription.trim(), inline: false });
+        if (tags.length) fields.push({ name: "Tags", value: tags.map((t) => `\`${t}\``).join(" • "), inline: false });
+        if (customDescription.trim()) fields.push({ name: "Description", value: customDescription.trim(), inline: false });
+        const embed = { title: "🆕 New Level Added", description: `#${Math.max(1, Number(lvl?.rank) || 1)}`, color: 0x3b82f6, fields };
         if (displacedNotice) embed.footer = { text: displacedNotice };
-        const img = await resolveImageAttachment(lvl, 0);
-        if (img.url) embed.image = { url: img.url };
-        await postDiscordWebhook(targetUrl, { content: WEBHOOK_PING_TEXT, allowed_mentions: { parse: ["everyone"], roles: [] }, embeds: [embed] }, img.file ? [img.file] : []);
+        const imgUrl = getPublicImageUrl(lvl);
+        if (imgUrl) embed.image = { url: imgUrl };
+        await postWorkerWebhook("newLevel", {
+            content: WEBHOOK_PING_TEXT,
+            allowed_mentions: { parse: ["everyone"], roles: [] },
+            embeds: [embed]
+        }, true);
     }
 
     async function sendMoveLevelWebhook(movedLvl, otherLvl, direction) {
-        const targetUrl = NEW_LEVEL_WEBHOOK_URL || secretWebhooks.newLevel;
-        if (!targetUrl || !movedLvl || !otherLvl) return;
         const verb = direction === "up" ? "moved up to" : "moved down to";
         const embedMoved = {
             title: "📊 Level Rank Updated",
@@ -1844,15 +1770,16 @@
             color: direction === "up" ? 0x3b82f6 : 0xeab308,
             fields: [{ name: movedLvl.name, value: `Top ${movedLvl.rank}`, inline: true }, { name: otherLvl.name, value: `Top ${otherLvl.rank}`, inline: true }]
         };
-        const embedOther = { color: 0x60a5fa };
-        const imgMoved = await resolveImageAttachment(movedLvl, 0);
-        const imgOther = await resolveImageAttachment(otherLvl, 1);
-        if (imgMoved.url) embedMoved.image = { url: imgMoved.url };
-        if (imgOther.url) embedOther.image = { url: imgOther.url };
+        const imgMoved = getPublicImageUrl(movedLvl);
+        const imgOther = getPublicImageUrl(otherLvl);
+        if (imgMoved) embedMoved.image = { url: imgMoved };
         const embeds = [embedMoved];
-        if (imgOther.url) embeds.push(embedOther);
-        const files = [imgMoved.file, imgOther.file].filter(Boolean);
-        await postDiscordWebhook(targetUrl, { content: WEBHOOK_PING_TEXT, allowed_mentions: { parse: ["everyone"], roles: [] }, embeds }, files);
+        if (imgOther) embeds.push({ color: 0x60a5fa, image: { url: imgOther } });
+        await postWorkerWebhook("moveLevel", {
+            content: WEBHOOK_PING_TEXT,
+            allowed_mentions: { parse: ["everyone"], roles: [] },
+            embeds
+        }, true);
     }
 
     function fileToBase64(file) {
@@ -2061,7 +1988,6 @@
         if (ok) {
             if (shouldNotifyBot) {
                 try {
-                    await fetchSecretWebhooks();
                     await sendMoveLevelWebhook(dbData.levels.find((x) => x.id === movedLvl.id) || movedLvl, dbData.levels.find((x) => x.id === otherLvl.id) || otherLvl, direction);
                 } catch (err) { console.error(err); showToast("Rank saved, but Discord webhook failed.", "warning"); }
             }
@@ -2252,7 +2178,6 @@
         if (ok) {
             if (shouldNotifyWebhook) {
                 try {
-                    await fetchSecretWebhooks();
                     await sendNewLevelWebhook(savedNewLvl, displacedNotice, webhookDescription);
                 } catch (err) { console.error(err); showToast("Level saved, but Discord webhook failed.", "warning"); }
             }
@@ -2469,7 +2394,6 @@
     adminSession = loadSavedAdminSession();
     fetchCloudData().then(async () => {
         if (isRealAdmin()) {
-            await fetchSecretWebhooks();
             fetchLevelRequests();
         }
     });
